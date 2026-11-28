@@ -13,6 +13,24 @@ class Out(BaseModel):
     model_config = ConfigDict(from_attributes=True, coerce_numbers_to_str=True)
 
 
+class LoginIn(BaseModel):
+    username: str
+    password: str
+
+
+class TokenOut(BaseModel):
+    """Send this back as `Authorization: Bearer <access_token>`."""
+
+    access_token: str
+    token_type: str = "bearer"
+    username: str
+
+
+class AdminOut(Out):
+    id: str
+    username: str
+
+
 class SectionIn(BaseModel):
     name: str
     color: str = "#1E88E5"

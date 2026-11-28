@@ -2,11 +2,15 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import require_admin
 from app.database import get_db
 from app.models import Section
 from app.schemas import SectionIn, SectionOut
 
 router = APIRouter(tags=["sections"])
+
+# Reading stays open for the User App; writing is the admin's.
+admin_only = [Depends(require_admin)]
 
 
 @router.get("/sections", response_model=list[SectionOut])
@@ -15,7 +19,7 @@ async def list_sections(db: AsyncSession = Depends(get_db)):
     return result.scalars().all()
 
 
-@router.post("/sections", response_model=SectionOut, status_code=201)
+@router.post("/sections", response_model=SectionOut, status_code=201, dependencies=admin_only)
 async def create_section(payload: SectionIn, db: AsyncSession = Depends(get_db)):
     section = Section(**payload.model_dump())
     db.add(section)
@@ -24,7 +28,7 @@ async def create_section(payload: SectionIn, db: AsyncSession = Depends(get_db))
     return section
 
 
-@router.put("/sections/{section_id}", response_model=SectionOut)
+@router.put("/sections/{section_id}", response_model=SectionOut, dependencies=admin_only)
 async def update_section(section_id: int, payload: SectionIn, db: AsyncSession = Depends(get_db)):
     section = await db.get(Section, section_id)
     if section is None:
@@ -36,7 +40,7 @@ async def update_section(section_id: int, payload: SectionIn, db: AsyncSession =
     return section
 
 
-@router.delete("/sections/{section_id}", status_code=204)
+@router.delete("/sections/{section_id}", status_code=204, dependencies=admin_only)
 async def delete_section(section_id: int, db: AsyncSession = Depends(get_db)):
     """Deletes the section and, through the foreign key, its locations."""
     section = await db.get(Section, section_id)

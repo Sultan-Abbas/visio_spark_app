@@ -2,11 +2,15 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import require_admin
 from app.database import get_db
 from app.models import PathEdge, PathNode
 from app.schemas import PathEdgeIn, PathEdgeOut, PathNetworkOut, PathNodeIn, PathNodeOut
 
 router = APIRouter(tags=["path network"])
+
+# Reading stays open for the User App; writing is the admin's.
+admin_only = [Depends(require_admin)]
 
 
 @router.get("/path-network", response_model=PathNetworkOut)
@@ -20,7 +24,7 @@ async def get_path_network(db: AsyncSession = Depends(get_db)):
     )
 
 
-@router.post("/path-nodes", response_model=PathNodeOut, status_code=201)
+@router.post("/path-nodes", response_model=PathNodeOut, status_code=201, dependencies=admin_only)
 async def create_node(payload: PathNodeIn, db: AsyncSession = Depends(get_db)):
     node = PathNode(**payload.model_dump())
     db.add(node)
@@ -29,7 +33,7 @@ async def create_node(payload: PathNodeIn, db: AsyncSession = Depends(get_db)):
     return node
 
 
-@router.put("/path-nodes/{node_id}", response_model=PathNodeOut)
+@router.put("/path-nodes/{node_id}", response_model=PathNodeOut, dependencies=admin_only)
 async def update_node(node_id: int, payload: PathNodeIn, db: AsyncSession = Depends(get_db)):
     node = await db.get(PathNode, node_id)
     if node is None:
@@ -41,7 +45,7 @@ async def update_node(node_id: int, payload: PathNodeIn, db: AsyncSession = Depe
     return node
 
 
-@router.delete("/path-nodes/{node_id}", status_code=204)
+@router.delete("/path-nodes/{node_id}", status_code=204, dependencies=admin_only)
 async def delete_node(node_id: int, db: AsyncSession = Depends(get_db)):
     """Also drops the walkways touching it and unlinks locations that ended here."""
     node = await db.get(PathNode, node_id)
@@ -51,7 +55,7 @@ async def delete_node(node_id: int, db: AsyncSession = Depends(get_db)):
     await db.commit()
 
 
-@router.post("/path-edges", response_model=PathEdgeOut, status_code=201)
+@router.post("/path-edges", response_model=PathEdgeOut, status_code=201, dependencies=admin_only)
 async def create_edge(payload: PathEdgeIn, db: AsyncSession = Depends(get_db)):
     """Walkways are two-way, so an already-connected pair returns the existing edge."""
     if payload.from_node_id == payload.to_node_id:
@@ -82,7 +86,7 @@ async def create_edge(payload: PathEdgeIn, db: AsyncSession = Depends(get_db)):
     return edge
 
 
-@router.delete("/path-edges/{edge_id}", status_code=204)
+@router.delete("/path-edges/{edge_id}", status_code=204, dependencies=admin_only)
 async def delete_edge(edge_id: int, db: AsyncSession = Depends(get_db)):
     edge = await db.get(PathEdge, edge_id)
     if edge is None:

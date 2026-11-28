@@ -98,6 +98,34 @@ slow. Open the URL a few minutes before the demo to wake it.
 
 Search and route-finding also run on the phone, so the apps need no endpoint for them.
 
+## Admin login
+
+> **Not yet tested.** The code is written but no login has been run against the
+> database. Install the dependencies, create an admin and try it before relying on it.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/auth/login` | `{username, password}` &rarr; `{access_token, username}` |
+| GET | `/auth/me` | Checks a saved token; send `Authorization: Bearer <token>` |
+| GET | `/auth/status` | Whether signing in is currently enforced |
+
+Create an admin (or change a password):
+
+```sh
+venv/Scripts/python -m app.create_admin <username> <password>
+```
+
+Passwords are stored as bcrypt hashes, never in plain text. Tokens are JWTs that
+last `TOKEN_HOURS` (12 by default).
+
+**Enforcement is off by default.** With `REQUIRE_AUTH=false`, writing works without a
+token, so the Admin App keeps running while its login screen is still being built.
+Set `REQUIRE_AUTH=true` once the app sends the token; after that every write needs
+`Authorization: Bearer <token>`, while reading stays open for the User App.
+
+Set `JWT_SECRET` to a long random string wherever this is deployed. Everyone holding
+the old secret keeps working tokens until it changes.
+
 ## How a route is found
 
 The admin draws one campus path network: `path_nodes` (waypoints) joined by `path_edges`

@@ -4,6 +4,8 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **backend:** Added admin login: an `admin_users` table with bcrypt-hashed passwords, `POST /auth/login` returning a JWT, `GET /auth/me` to check a saved token, `GET /auth/status`, and `python -m app.create_admin` to add one. Every write endpoint is guarded, but only once `REQUIRE_AUTH=true`; it is off by default so the Admin App keeps working until its login screen exists. Reading is always open for the User App. **Not yet tested against the database.**
+
 - **user_app:** Added the bottom navigation bar from the design: Home, Search (a dedicated search page with suggestions) and Saved (bookmarked places, kept on the device with `shared_preferences`; the tab shows a count). Location details have a bookmark button. Section, details and navigation pages open full screen above the tabs.
 
 - **user_app:** Made Home specific to the campus: a subtitle about COMSATS Wah's rooms, labs, exam halls and offices with walking directions; live place and section counts; a "Browse by section" heading; and a three-step "How it works" guide.

@@ -10,6 +10,12 @@ class Settings(BaseSettings):
     db_user: str = "postgres"
     db_password: str
 
+    # Admin login. Writes stay open until require_auth is turned on, so the
+    # Admin App keeps working while the login screen is still being built.
+    require_auth: bool = False
+    jwt_secret: str = "dev-secret-change-me"
+    token_hours: int = 12
+
     @property
     def database_url(self) -> str:
         return (

@@ -18,6 +18,15 @@ class Section(Base):
     )
 
 
+class AdminUser(Base):
+    __tablename__ = "admin_users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(60), unique=True, nullable=False)
+    # bcrypt hash; the plain password is never stored.
+    password_hash: Mapped[str] = mapped_column(String(100), nullable=False)
+
+
 class PathNode(Base):
     __tablename__ = "path_nodes"
 
