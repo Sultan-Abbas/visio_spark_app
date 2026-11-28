@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
@@ -9,11 +10,10 @@ import '../widgets/common.dart';
 import 'section_dialog.dart';
 
 class SectionsScreen extends StatelessWidget {
-  const SectionsScreen({super.key, required this.store});
-
-  final CampusStore store;
+  const SectionsScreen({super.key});
 
   Future<void> _create(BuildContext context) async {
+    final store = context.read<CampusStore>();
     final name = await showSectionDialog(context, existing: store.sections);
     if (name == null) return;
     final order = store.sections.isEmpty
@@ -35,6 +35,7 @@ class SectionsScreen extends StatelessWidget {
   }
 
   Future<void> _rename(BuildContext context, Section section) async {
+    final store = context.read<CampusStore>();
     final name = await showSectionDialog(
       context,
       existing: store.sections,
@@ -48,6 +49,7 @@ class SectionsScreen extends StatelessWidget {
   }
 
   Future<void> _delete(BuildContext context, Section section) async {
+    final store = context.read<CampusStore>();
     final count = store.locationsIn(section.id).length;
     final confirmed = await confirmDelete(
       context,
@@ -65,6 +67,7 @@ class SectionsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final store = context.watch<CampusStore>();
     return Scaffold(
       appBar: AppBar(title: const Text('Sections')),
       floatingActionButton: FloatingActionButton.extended(

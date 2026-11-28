@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
@@ -8,35 +9,33 @@ import '../theme.dart';
 import '../widgets/common.dart';
 
 class LocationsScreen extends StatelessWidget {
-  const LocationsScreen({
-    super.key,
-    required this.store,
-    required this.requestedSectionId,
-  });
-
-  final CampusStore store;
+  const LocationsScreen({super.key, required this.requestedSectionId});
 
   /// The section being shown, or null for all sections.
   /// Section from the URL; ignored if it no longer exists.
   final String? requestedSectionId;
 
-  String? get sectionId => store.section(requestedSectionId ?? '') == null
+  /// [requestedSectionId] if that section still exists.
+  String? _sectionId(CampusStore store) =>
+      store.section(requestedSectionId ?? '') == null
       ? null
       : requestedSectionId;
 
   void _openForm(BuildContext context, {Location? location}) {
+    final store = context.read<CampusStore>();
     if (store.sections.isEmpty) {
       showMessage(context, 'Create a section first.');
       return;
     }
     context.push(
       location == null
-          ? AppRoutes.newLocation(sectionId: sectionId)
+          ? AppRoutes.newLocation(sectionId: _sectionId(store))
           : AppRoutes.editLocation(location.id),
     );
   }
 
   Future<void> _delete(BuildContext context, Location location) async {
+    final store = context.read<CampusStore>();
     final confirmed = await confirmDelete(
       context,
       title: 'Delete "${location.name}"?',
@@ -49,9 +48,11 @@ class LocationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final store = context.watch<CampusStore>();
+    final sectionId = _sectionId(store);
     final shown = sectionId == null
         ? store.locations
-        : store.locationsIn(sectionId!);
+        : store.locationsIn(sectionId);
     return Scaffold(
       appBar: AppBar(title: const Text('Locations')),
       floatingActionButton: FloatingActionButton.extended(

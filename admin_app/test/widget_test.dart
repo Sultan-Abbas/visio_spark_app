@@ -4,11 +4,14 @@ import 'package:campus_navigator_admin/data/sample_repository.dart';
 import 'package:campus_navigator_admin/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 Future<CampusStore> pumpApp(WidgetTester tester) async {
   final store = CampusStore(SampleRepository());
   await store.load();
-  await tester.pumpWidget(AdminApp(store: store));
+  await tester.pumpWidget(
+    ChangeNotifierProvider.value(value: store, child: const AdminApp()),
+  );
   await tester.pumpAndSettle();
   return store;
 }

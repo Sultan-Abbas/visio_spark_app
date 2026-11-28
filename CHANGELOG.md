@@ -4,6 +4,8 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **admin_app / user_app:** Moved state management to `provider`. `CampusStore` (and Recent places in the User App) is provided once in `main.dart`; screens use `context.watch` to redraw and `context.read` for actions, and routes pass only ids.
+
 - **admin_app / user_app:** Added error screens in the Mint Signal style: "Can't reach campus data" with Try again, "Page not found" for unknown links, and "No longer available" for deleted sections and locations. Pages opened straight from a link now wait for the data instead of showing an error.
 - **user_app:** Redesigned Home (headline, search, colour section tiles, Recent places) and Navigation (full-screen map, floating next-turn card, draggable details card with start-point chips and directions) to match the design.
 

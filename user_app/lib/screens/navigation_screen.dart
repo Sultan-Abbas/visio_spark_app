@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -26,13 +27,8 @@ const _arrivalMetres = 15.0;
 const _offCampusMetres = 1500.0;
 
 class NavigationScreen extends StatefulWidget {
-  const NavigationScreen({
-    super.key,
-    required this.store,
-    required this.locationId,
-  });
+  const NavigationScreen({super.key, required this.locationId});
 
-  final CampusStore store;
   final String locationId;
 
   @override
@@ -42,10 +38,11 @@ class NavigationScreen extends StatefulWidget {
 class _NavigationScreenState extends State<NavigationScreen> {
   final _map = MapController();
   StreamSubscription<Position>? _gps;
-  late String _start = startNode(widget.store.network)?.id ?? _myLocation;
+  late String _start = startNode(_store.network)?.id ?? _myLocation;
   LatLng? _position;
 
-  CampusStore get _store => widget.store;
+  /// For actions; build() watches the store so it redraws on changes.
+  CampusStore get _store => context.read<CampusStore>();
 
   @override
   void initState() {
@@ -111,9 +108,9 @@ class _NavigationScreenState extends State<NavigationScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _store,
-    builder: (context, _) {
+  Widget build(BuildContext context) => Builder(
+    builder: (context) {
+      context.watch<CampusStore>();
       if (dataNotReady(_store) case final page?) return page;
       final location = _store.location(widget.locationId);
       if (location == null) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
@@ -8,13 +9,13 @@ import '../theme.dart';
 
 /// A location in a list; opens its details.
 class LocationTile extends StatelessWidget {
-  const LocationTile({super.key, required this.store, required this.location});
+  const LocationTile({super.key, required this.location});
 
-  final CampusStore store;
   final Location location;
 
   @override
   Widget build(BuildContext context) {
+    final store = context.watch<CampusStore>();
     final section = store.section(location.sectionId);
     return Card(
       child: ListTile(

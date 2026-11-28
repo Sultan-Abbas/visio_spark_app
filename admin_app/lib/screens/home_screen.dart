@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
@@ -6,15 +7,14 @@ import '../widgets/error_view.dart';
 
 /// The tab frame around Sections, Locations and Routes.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.store, required this.shell});
+  const HomeScreen({super.key, required this.shell});
 
-  final CampusStore store;
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: store,
-    builder: (context, _) {
+  Widget build(BuildContext context) {
+    final store = context.watch<CampusStore>();
+    {
       if (dataNotReady(store) case final page?) return page;
       return Scaffold(
         body: shell,
@@ -42,6 +42,6 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
       );
-    },
-  );
+    }
+  }
 }

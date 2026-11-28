@@ -12,6 +12,16 @@ The Flutter app admins use to set up campus data for the User/Visitor App.
 
 Screens and details: [docs/admin-app.md](../docs/admin-app.md). All docs: [docs/](../docs/README.md).
 
+## Code structure
+
+| Part | Where |
+|---|---|
+| State | `provider`: `CampusStore` is provided in `lib/main.dart`; screens call `context.watch<CampusStore>()` |
+| Navigation | `go_router`: paths in `lib/router.dart` (`AppRoutes`) |
+| Data source | `lib/data/`: `SampleRepository` now, the backend later |
+| Look | `lib/theme.dart` (Mint Signal, identical in both apps) |
+| Error screens | `lib/widgets/error_view.dart` |
+
 ## Run
 
 ```sh

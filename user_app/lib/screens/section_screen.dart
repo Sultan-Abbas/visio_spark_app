@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
@@ -9,19 +10,14 @@ import '../widgets/location_tile.dart';
 
 /// The locations assigned to one section.
 class SectionScreen extends StatelessWidget {
-  const SectionScreen({
-    super.key,
-    required this.store,
-    required this.sectionId,
-  });
+  const SectionScreen({super.key, required this.sectionId});
 
-  final CampusStore store;
   final String sectionId;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: store,
-    builder: (context, _) {
+  Widget build(BuildContext context) => Builder(
+    builder: (context) {
+      final store = context.watch<CampusStore>();
       if (dataNotReady(store) case final page?) return page;
       final section = store.section(sectionId);
       if (section == null) {
@@ -43,7 +39,7 @@ class SectionScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(12),
                 children: [
                   for (final location in locations)
-                    LocationTile(store: store, location: location),
+                    LocationTile(location: location),
                 ],
               ),
       );

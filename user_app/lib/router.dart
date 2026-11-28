@@ -1,6 +1,5 @@
 import 'package:go_router/go_router.dart';
 
-import 'data/campus_store.dart';
 import 'screens/home_screen.dart';
 import 'screens/location_details_screen.dart';
 import 'screens/navigation_screen.dart';
@@ -20,32 +19,27 @@ abstract final class AppRoutes {
       '/locations/${Uri.encodeComponent(locationId)}/navigate';
 }
 
-GoRouter buildRouter(CampusStore store) => GoRouter(
+/// Screens read the campus data from Provider, so routes pass only ids.
+GoRouter buildRouter() => GoRouter(
   routes: [
     GoRoute(
       path: AppRoutes.home,
-      builder: (_, _) => DoubleBackToExit(child: HomeScreen(store: store)),
+      builder: (_, _) => DoubleBackToExit(child: const HomeScreen()),
       routes: [
         GoRoute(
           path: 'sections/:id',
-          builder: (_, state) => SectionScreen(
-            store: store,
-            sectionId: state.pathParameters['id']!,
-          ),
+          builder: (_, state) =>
+              SectionScreen(sectionId: state.pathParameters['id']!),
         ),
         GoRoute(
           path: 'locations/:id',
-          builder: (_, state) => LocationDetailsScreen(
-            store: store,
-            locationId: state.pathParameters['id']!,
-          ),
+          builder: (_, state) =>
+              LocationDetailsScreen(locationId: state.pathParameters['id']!),
           routes: [
             GoRoute(
               path: 'navigate',
-              builder: (_, state) => NavigationScreen(
-                store: store,
-                locationId: state.pathParameters['id']!,
-              ),
+              builder: (_, state) =>
+                  NavigationScreen(locationId: state.pathParameters['id']!),
             ),
           ],
         ),

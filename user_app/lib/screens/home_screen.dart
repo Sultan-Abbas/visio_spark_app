@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
@@ -14,9 +15,7 @@ import '../widgets/location_tile.dart';
 /// Section tiles and recent places, with a search bar that replaces them
 /// with results.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.store});
-
-  final CampusStore store;
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -25,7 +24,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _search = TextEditingController();
 
-  CampusStore get _store => widget.store;
+  CampusStore get _store => context.read<CampusStore>();
   bool get _searching => _search.text.trim().isNotEmpty;
 
   @override
@@ -37,9 +36,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
-      child: ListenableBuilder(
-        listenable: Listenable.merge([_store, recentPlaces]),
-        builder: (context, _) {
+      child: Builder(
+        builder: (context) {
+          context.watch<CampusStore>();
+          context.watch<RecentPlaces>();
           if (_store.loading) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -118,8 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         sliver: SliverList.list(
           children: [
-            for (final location in results)
-              LocationTile(store: _store, location: location),
+            for (final location in results) LocationTile(location: location),
           ],
         ),
       ),
@@ -137,7 +136,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ];
     }
-    final recent = [for (final id in recentPlaces.value) ?_store.location(id)];
+    final recent = [
+      for (final id in context.read<RecentPlaces>().value) ?_store.location(id),
+    ];
     return [
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 20),

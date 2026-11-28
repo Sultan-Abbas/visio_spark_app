@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -8,17 +9,11 @@ import '../models.dart';
 import '../router.dart';
 import '../widgets/common.dart';
 
-/// Adds a location, or edits [location] when given.
+/// Adds a location, or edits the one with [locationId] when given.
 class LocationFormScreen extends StatefulWidget {
-  const LocationFormScreen({
-    super.key,
-    required this.store,
-    this.location,
-    this.sectionId,
-  });
+  const LocationFormScreen({super.key, this.locationId, this.sectionId});
 
-  final CampusStore store;
-  final Location? location;
+  final String? locationId;
 
   /// Section preselected for a new location.
   final String? sectionId;
@@ -29,7 +24,9 @@ class LocationFormScreen extends StatefulWidget {
 
 class _LocationFormScreenState extends State<LocationFormScreen> {
   final _form = GlobalKey<FormState>();
-  late final _old = widget.location;
+  late final _old = context.read<CampusStore>().location(
+    widget.locationId ?? '',
+  );
   late String? _sectionId = _old?.sectionId ?? widget.sectionId;
   late final _name = TextEditingController(text: _old?.name);
   late final _building = TextEditingController(text: _old?.building);
@@ -92,7 +89,7 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
       ],
       linkedNodeId: _old?.linkedNodeId,
     );
-    final error = await widget.store.run(
+    final error = await context.read<CampusStore>().run(
       (repo) => _old == null
           ? repo.addLocation(location)
           : repo.updateLocation(location),
@@ -152,7 +149,7 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Section *'),
                 items: [
-                  for (final s in widget.store.sections)
+                  for (final s in context.watch<CampusStore>().sections)
                     DropdownMenuItem(value: s.id, child: Text(s.name)),
                 ],
                 onChanged: (v) => _sectionId = v,

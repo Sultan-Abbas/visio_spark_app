@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:provider/provider.dart';
 
 import 'data/campus_store.dart';
 import 'screens/home_screen.dart';
@@ -34,20 +34,19 @@ abstract final class AppRoutes {
       '/routes/${Uri.encodeComponent(locationId)}';
 }
 
-GoRouter buildRouter(CampusStore store) => GoRouter(
+/// Screens read [CampusStore] from Provider, so routes pass only ids.
+GoRouter buildRouter() => GoRouter(
   initialLocation: AppRoutes.sections,
   routes: [
     StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => DoubleBackToExit(
-        child: HomeScreen(store: store, shell: shell),
-      ),
+      builder: (context, state, shell) =>
+          DoubleBackToExit(child: HomeScreen(shell: shell)),
       branches: [
         StatefulShellBranch(
           routes: [
             GoRoute(
               path: AppRoutes.sections,
-              builder: (_, _) =>
-                  _live(store, () => SectionsScreen(store: store)),
+              builder: (_, _) => const SectionsScreen(),
             ),
           ],
         ),
@@ -55,12 +54,8 @@ GoRouter buildRouter(CampusStore store) => GoRouter(
           routes: [
             GoRoute(
               path: '/locations',
-              builder: (_, state) => _live(
-                store,
-                () => LocationsScreen(
-                  store: store,
-                  requestedSectionId: state.uri.queryParameters['section'],
-                ),
+              builder: (_, state) => LocationsScreen(
+                requestedSectionId: state.uri.queryParameters['section'],
               ),
             ),
           ],
@@ -69,7 +64,7 @@ GoRouter buildRouter(CampusStore store) => GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.routes,
-              builder: (_, _) => _live(store, () => RoutesScreen(store: store)),
+              builder: (_, _) => const RoutesScreen(),
             ),
           ],
         ),
@@ -78,29 +73,24 @@ GoRouter buildRouter(CampusStore store) => GoRouter(
     // Full-screen pages open above the tabs.
     GoRoute(
       path: '/locations/new',
-      builder: (_, state) => LocationFormScreen(
-        store: store,
-        sectionId: state.uri.queryParameters['section'],
-      ),
+      builder: (_, state) =>
+          LocationFormScreen(sectionId: state.uri.queryParameters['section']),
     ),
     GoRoute(
       path: '/locations/:id/edit',
       // A deleted or unknown location goes back to the list.
-      redirect: (_, state) =>
-          store.location(state.pathParameters['id']!) == null
+      redirect: (context, state) =>
+          context.read<CampusStore>().location(state.pathParameters['id']!) ==
+              null
           ? AppRoutes.locations()
           : null,
-      builder: (_, state) => LocationFormScreen(
-        store: store,
-        location: store.location(state.pathParameters['id']!),
-      ),
+      builder: (_, state) =>
+          LocationFormScreen(locationId: state.pathParameters['id']),
     ),
     GoRoute(
       path: '/routes/:id',
-      builder: (_, state) => RouteEditorScreen(
-        store: store,
-        locationId: state.pathParameters['id']!,
-      ),
+      builder: (_, state) =>
+          RouteEditorScreen(locationId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: AppRoutes.pickOnMap,
@@ -115,7 +105,3 @@ GoRouter buildRouter(CampusStore store) => GoRouter(
     onAction: () => context.go(AppRoutes.sections),
   ),
 );
-
-/// Rebuilds a tab page whenever the campus data changes.
-Widget _live(CampusStore store, Widget Function() page) =>
-    ListenableBuilder(listenable: store, builder: (_, _) => page());

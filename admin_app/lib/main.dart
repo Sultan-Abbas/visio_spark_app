@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import 'data/campus_store.dart';
 import 'data/sample_repository.dart';
@@ -7,21 +8,24 @@ import 'router.dart';
 import 'theme.dart';
 
 void main() {
-  // Swap SampleRepository for the backend implementation when it is ready.
-  runApp(AdminApp(store: CampusStore(SampleRepository())..load()));
+  runApp(
+    ChangeNotifierProvider(
+      // Swap SampleRepository for the backend implementation when it is ready.
+      create: (_) => CampusStore(SampleRepository())..load(),
+      child: const AdminApp(),
+    ),
+  );
 }
 
 class AdminApp extends StatefulWidget {
-  const AdminApp({super.key, required this.store});
-
-  final CampusStore store;
+  const AdminApp({super.key});
 
   @override
   State<AdminApp> createState() => _AdminAppState();
 }
 
 class _AdminAppState extends State<AdminApp> {
-  late final GoRouter _router = buildRouter(widget.store);
+  final GoRouter _router = buildRouter();
 
   @override
   void dispose() {

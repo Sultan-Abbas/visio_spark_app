@@ -14,5 +14,3 @@ class RecentPlaces extends ValueNotifier<List<String>> {
     ].take(_limit).toList();
   }
 }
-
-final recentPlaces = RecentPlaces();
