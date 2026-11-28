@@ -10,10 +10,12 @@ import '../data/campus_repository.dart';
 import '../data/campus_store.dart';
 import '../models.dart';
 import '../routing.dart';
+import '../router.dart';
 import '../services/gps.dart';
 import '../theme.dart';
 import '../widgets/campus_map.dart';
 import '../widgets/common.dart';
+import '../widgets/error_view.dart';
 
 /// A point of the route being drawn: an existing waypoint or a new one.
 typedef _Point = ({String? nodeId, LatLng position});
@@ -309,14 +311,14 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
     child: ListenableBuilder(
       listenable: _store,
       builder: (context, _) {
+        if (dataNotReady(_store) case final page?) return page;
         final location = _store.location(widget.locationId);
         if (location == null) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Route')),
-            body: const EmptyState(
-              icon: Icons.wrong_location_outlined,
-              message: 'This location no longer exists.',
-            ),
+          return ErrorScreen(
+            kind: ErrorKind.gone,
+            message: 'This location was deleted, so its route can no longer be edited.',
+            actionLabel: 'Back to routes',
+            onAction: () => context.go(AppRoutes.routes),
           );
         }
         return _editor(location);

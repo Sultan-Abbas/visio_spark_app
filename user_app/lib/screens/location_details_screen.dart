@@ -3,10 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 import '../data/campus_store.dart';
+import '../recent_places.dart';
 import '../router.dart';
 import '../theme.dart';
 import '../widgets/campus_map.dart';
-import '../widgets/common.dart';
+import '../widgets/error_view.dart';
 
 class LocationDetailsScreen extends StatelessWidget {
   const LocationDetailsScreen({
@@ -22,16 +23,19 @@ class LocationDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (context, _) {
+      if (dataNotReady(store) case final page?) return page;
       final location = store.location(locationId);
       if (location == null) {
-        return Scaffold(
-          appBar: AppBar(title: const Text('Location')),
-          body: const EmptyState(
-            icon: Icons.wrong_location_outlined,
-            message: 'This location is no longer available.',
-          ),
+        return ErrorScreen(
+          kind: ErrorKind.gone,
+          actionLabel: 'Back to home',
+          onAction: () => context.go(AppRoutes.home),
         );
       }
+      // Remember it for the Recent list on Home.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => recentPlaces.add(location.id),
+      );
       final section = store.section(location.sectionId);
       final details = [
         (Icons.category_outlined, 'Section', section?.name ?? ''),

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'data/campus_store.dart';
@@ -7,6 +6,7 @@ import 'screens/location_details_screen.dart';
 import 'screens/navigation_screen.dart';
 import 'screens/section_screen.dart';
 import 'widgets/double_back_to_exit.dart';
+import 'widgets/error_view.dart';
 
 /// App paths, so screens never build path strings by hand.
 abstract final class AppRoutes {
@@ -52,13 +52,9 @@ GoRouter buildRouter(CampusStore store) => GoRouter(
       ],
     ),
   ],
-  errorBuilder: (context, state) => Scaffold(
-    appBar: AppBar(title: const Text('Not found')),
-    body: Center(
-      child: FilledButton(
-        onPressed: () => context.go(AppRoutes.home),
-        child: const Text('Back to home'),
-      ),
-    ),
+  errorBuilder: (context, state) => ErrorScreen(
+    kind: ErrorKind.notFound,
+    actionLabel: 'Back to home',
+    onAction: () => context.go(AppRoutes.home),
   ),
 );

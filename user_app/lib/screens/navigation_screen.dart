@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../data/campus_store.dart';
+import '../router.dart';
 import '../directions.dart';
 import '../models.dart';
 import '../routing.dart';
@@ -13,6 +15,7 @@ import '../services/gps.dart';
 import '../theme.dart';
 import '../widgets/campus_map.dart';
 import '../widgets/common.dart';
+import '../widgets/error_view.dart';
 
 /// Dropdown value for starting from the phone's GPS position.
 const _myLocation = 'my-location';
@@ -111,14 +114,13 @@ class _NavigationScreenState extends State<NavigationScreen> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _store,
     builder: (context, _) {
+      if (dataNotReady(_store) case final page?) return page;
       final location = _store.location(widget.locationId);
       if (location == null) {
-        return Scaffold(
-          appBar: AppBar(title: const Text('Navigation')),
-          body: const EmptyState(
-            icon: Icons.wrong_location_outlined,
-            message: 'This location is no longer available.',
-          ),
+        return ErrorScreen(
+          kind: ErrorKind.gone,
+          actionLabel: 'Back to home',
+          onAction: () => context.go(AppRoutes.home),
         );
       }
       return _navigation(location);
@@ -172,41 +174,28 @@ class _NavigationScreenState extends State<NavigationScreen> {
     final startStillExists = fromGps || starts.any((n) => n.id == _start);
     final startPoint = network.node(_start)?.position;
 
+    final allSteps = steps.isEmpty ? location.indoorSteps : steps;
+    final headline = line.isEmpty || arrived || (fromGps && position == null)
+        ? status
+        : steps.first;
+    final meta = [
+      if (line.isNotEmpty) ...[
+        '${(routeLength(line) / 75).ceil()} min',
+        '${routeLength(line).round()} m',
+      ],
+      if (location.description.isNotEmpty) location.description,
+    ].join(' · ');
+    final label = [
+      section?.name ?? '',
+      location.building,
+      location.floor,
+    ].where((s) => s.isNotEmpty).join(' · ').toUpperCase();
+    final text = Theme.of(context).textTheme;
+
     return Scaffold(
-      appBar: AppBar(title: Text('To ${location.name}')),
-      body: Column(
+      body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-            child: DropdownButtonFormField<String>(
-              key: ValueKey(_start),
-              initialValue: startStillExists ? _start : null,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Start from'),
-              items: [
-                const DropdownMenuItem(
-                  value: _myLocation,
-                  child: Text('My location'),
-                ),
-                for (final n in starts)
-                  DropdownMenuItem(
-                    value: n.id,
-                    child: Text(n.label.isEmpty ? 'Start point' : n.label),
-                  ),
-              ],
-              onChanged: (v) => _changeStart(v!),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              status,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          Expanded(
-            flex: 3,
+          Positioned.fill(
             child: CampusMap(
               controller: _map,
               center: startPoint ?? location.position,
@@ -262,26 +251,159 @@ class _NavigationScreenState extends State<NavigationScreen> {
               ],
             ),
           ),
-          Expanded(
-            flex: 2,
-            child: SafeArea(
-              top: false,
-              child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                children: [
-                  // Without a route, the indoor steps still help.
-                  for (final (i, step)
-                      in (steps.isEmpty ? location.indoorSteps : steps).indexed)
-                    ListTile(
-                      dense: true,
-                      leading: CircleAvatar(
-                        radius: 13,
-                        backgroundColor: AppColors.mintTint,
-                        foregroundColor: AppColors.primary,
-                        child: Text('${i + 1}'),
-                      ),
-                      title: Text(step),
+          // Next instruction, floating over the map.
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: _FloatingCard(
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Back',
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: () => Navigator.maybePop(context),
                     ),
+                    Icon(
+                      arrived
+                          ? Icons.flag_rounded
+                          : line.isEmpty
+                          ? Icons.info_outline
+                          : Icons.turn_slight_right_rounded,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        headline,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Destination details and every step.
+          DraggableScrollableSheet(
+            initialChildSize: 0.34,
+            minChildSize: 0.2,
+            maxChildSize: 0.8,
+            builder: (context, scroll) => Container(
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                boxShadow: [
+                  BoxShadow(color: Color(0x22000000), blurRadius: 16),
+                ],
+              ),
+              child: ListView(
+                controller: scroll,
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.border,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  if (label.isNotEmpty)
+                    Text(
+                      label,
+                      style: text.labelSmall?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  const SizedBox(height: 4),
+                  Text(
+                    location.name,
+                    style: text.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (meta.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        meta,
+                        style: text.bodyMedium?.copyWith(
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ),
+                  if (line.isEmpty || arrived)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        status,
+                        style: text.bodyMedium?.copyWith(
+                          color: arrived ? AppColors.primary : AppColors.danger,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Start from',
+                    style: text.labelLarge?.copyWith(color: AppColors.muted),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _startChip(_myLocation, 'My location', Icons.my_location),
+                      for (final n in starts)
+                        _startChip(
+                          n.id,
+                          n.label.isEmpty ? 'Start point' : n.label,
+                          Icons.flag_outlined,
+                        ),
+                    ],
+                  ),
+                  if (!startStillExists)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        'That start point was removed. Choose another.',
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ),
+                  if (allSteps.isNotEmpty) ...[
+                    const SizedBox(height: 18),
+                    Text(
+                      'Directions',
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    for (final (i, step) in allSteps.indexed)
+                      ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                          radius: 13,
+                          backgroundColor: AppColors.mintTint,
+                          foregroundColor: AppColors.primary,
+                          child: Text('${i + 1}'),
+                        ),
+                        title: Text(step),
+                      ),
+                  ],
                 ],
               ),
             ),
@@ -290,4 +412,34 @@ class _NavigationScreenState extends State<NavigationScreen> {
       ),
     );
   }
+
+  Widget _startChip(String value, String label, IconData icon) => ChoiceChip(
+    avatar: Icon(icon, size: 16),
+    label: Text(label),
+    selected: _start == value,
+    showCheckmark: false,
+    selectedColor: AppColors.mintTint,
+    side: const BorderSide(color: AppColors.border),
+    onSelected: (_) {
+      if (_start != value) _changeStart(value);
+    },
+  );
+}
+
+class _FloatingCard extends StatelessWidget {
+  const _FloatingCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.surface,
+    elevation: 4,
+    shadowColor: const Color(0x33000000),
+    borderRadius: BorderRadius.circular(16),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: child,
+    ),
+  );
 }

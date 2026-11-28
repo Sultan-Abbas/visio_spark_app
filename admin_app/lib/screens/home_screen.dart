@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
+import '../widgets/error_view.dart';
 
 /// The tab frame around Sections, Locations and Routes.
 class HomeScreen extends StatelessWidget {
@@ -14,23 +15,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (context, _) {
-      if (store.loading) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
-      }
-      if (store.loadError != null) {
-        return Scaffold(
-          body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(store.loadError!),
-                const SizedBox(height: 12),
-                FilledButton(onPressed: store.load, child: const Text('Retry')),
-              ],
-            ),
-          ),
-        );
-      }
+      if (dataNotReady(store) case final page?) return page;
       return Scaffold(
         body: shell,
         bottomNavigationBar: NavigationBar(

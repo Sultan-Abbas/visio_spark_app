@@ -11,6 +11,7 @@ import 'screens/route_editor_screen.dart';
 import 'screens/routes_screen.dart';
 import 'screens/sections_screen.dart';
 import 'widgets/double_back_to_exit.dart';
+import 'widgets/error_view.dart';
 
 /// App paths, so screens never build path strings by hand.
 abstract final class AppRoutes {
@@ -108,14 +109,10 @@ GoRouter buildRouter(CampusStore store) => GoRouter(
       ),
     ),
   ],
-  errorBuilder: (context, state) => Scaffold(
-    appBar: AppBar(title: const Text('Not found')),
-    body: Center(
-      child: FilledButton(
-        onPressed: () => context.go(AppRoutes.sections),
-        child: const Text('Back to sections'),
-      ),
-    ),
+  errorBuilder: (context, state) => ErrorScreen(
+    kind: ErrorKind.notFound,
+    actionLabel: 'Back to sections',
+    onAction: () => context.go(AppRoutes.sections),
   ),
 );
 

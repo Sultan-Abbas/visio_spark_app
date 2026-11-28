@@ -4,6 +4,9 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **admin_app / user_app:** Added error screens in the Mint Signal style: "Can't reach campus data" with Try again, "Page not found" for unknown links, and "No longer available" for deleted sections and locations. Pages opened straight from a link now wait for the data instead of showing an error.
+- **user_app:** Redesigned Home (headline, search, colour section tiles, Recent places) and Navigation (full-screen map, floating next-turn card, draggable details card with start-point chips and directions) to match the design.
+
 - **admin_app / user_app:** Applied the "Mint Signal" design from `theme/`: teal and mint palette, Plus Jakarta Sans font, rounded cards, inputs and buttons, section colour badges, and matching map colours (teal routes, orange destination). Moved navigation to `go_router`, with URL paths for every screen.
 
 - **backend:** Added a `Dockerfile` and `.dockerignore` so the service can be deployed to Render, with the deploy steps in the backend README.
