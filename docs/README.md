@@ -21,4 +21,4 @@ Admin creates a section → adds a location and route → user opens that sectio
 
 ## Open decisions
 
-- **Backend:** not chosen yet (Supabase or Firebase). Both apps must share one database so the admin-to-user flow works in the demo.
+- **Backend:** FastAPI on Supabase Postgres (`backend/`), connected to both apps. Deployment target: Render.
