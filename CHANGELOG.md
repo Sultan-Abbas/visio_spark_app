@@ -4,6 +4,9 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **backend:** Deployed on Fly.io at `https://visio-spark-app.fly.dev`. Fixed the Fly secrets, which had been entered with a misspelled name (`Db_Passsword`), so the app crashed on start; they are now `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`.
+- **admin_app / user_app:** Turned off Kotlin incremental compilation (`kotlin.incremental=false` in `android/gradle.properties`); with the project on D: and the pub cache on C:, Android builds failed with "Could not close incremental caches". Release APKs now build against the Fly backend.
+
 - **backend:** Matched `fly.toml` to the app created by `fly launch`: `visio-spark-app` in Singapore with 1 GB, keeping the `/health` check.
 
 - **backend:** Added `fly.toml` for deploying to Fly.io in Tokyo (next to the Supabase database), with a `/health` check and auto stop/start; deploy steps in the backend README. The Dockerfile needed no changes, and the image was checked to contain no `.env` file.

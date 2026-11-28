@@ -21,4 +21,4 @@ Admin creates a section → adds a location and route → user opens that sectio
 
 ## Open decisions
 
-- **Backend:** FastAPI on Supabase Postgres (`backend/`), connected to both apps. Deployment target: Render.
+- **Backend:** FastAPI on Supabase Postgres (`backend/`), connected to both apps, deployed on Fly.io at `https://visio-spark-app.fly.dev`.
