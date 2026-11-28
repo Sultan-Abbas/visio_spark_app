@@ -6,10 +6,10 @@ The Flutter app students and visitors use to find campus locations.
 
 | Feature | Status |
 |---|---|
-| Browse locations by section | Planned |
-| Search by name | Planned |
-| View location details | Planned |
-| Map-based navigation to a destination | Planned |
+| Browse locations by section | Done (sample data, no backend yet) |
+| Search by name | Done (sample data, no backend yet) |
+| View location details | Done (sample data, no backend yet) |
+| Map-based navigation to a destination | Done (sample data, no backend yet) |
 
 Screens and details: [docs/user-app.md](../docs/user-app.md). All docs: [docs/](../docs/README.md).
 

@@ -15,7 +15,7 @@ Students and visitors use this app to find a room, office, lab or facility on ca
 |---|---|---|
 | 1 | Home | Section cards and a search bar. |
 | 2 | Section's locations | Locations in the chosen section, or a message if it has none. |
-| 3 | Search results | Locations whose name, room number or teacher matches the search, or a message if nothing matches. |
+| 3 | Search results | Shown on Home while typing: matches by name, room, teacher, building or section, or a message if nothing matches. |
 | 4 | Location details | Name, section, building or floor, room number, description, and a **Start navigation** button. |
 | 5 | Navigation | Map with the user's position, the route line to the destination, and the direction steps. The start can be **My location** or a fixed point such as **Main Gate**. |
 

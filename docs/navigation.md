@@ -14,15 +14,15 @@ How the User App guides someone from where they are to a specific room.
 1. **Start point**
    - **My location:** the phone's GPS, shown as the blue dot (`myLocationEnabled: true` in `google_maps_flutter`).
    - **A fixed start** such as Main Gate. Use it when GPS is off, inaccurate or unavailable in the demo room. The brief allows this.
-2. **Outdoor route on the map:** find the shortest path through the admin's waypoint network (see [data-model.md](data-model.md)) from the node nearest the start to the node nearest the destination. Draw it as a line, show markers for the start and destination, and fit the camera to the whole route. Turn steps come from direction changes along the path and from waypoint labels ("Turn right at Library corner").
+2. **Outdoor route on the map:** find the shortest path through the admin's waypoint network (see [data-model.md](data-model.md)) from the node nearest the start to the location's linked waypoint. Draw it as a line, show markers for the start and destination, and fit the camera to the whole route. Turn steps come from direction changes along the path and from waypoint labels ("Turn right at Library corner").
 3. **Indoor steps:** below the map, list the location's `indoor_steps`, for example "Enter Block A → 2nd floor → left corridor → Room A-204."
-4. **Arrival:** when the user is within about 20 m of the entrance, show "You've reached Academic Block A — follow the steps below."
+4. **Arrival:** when the user is within about 15 m of the location pin, show "You've arrived. Follow the indoor steps below."
 
 This meets the brief's "map or clear direction steps" requirement with both.
 
 ## If the user starts away from the network
 
-Draw a short dashed line from the user's position to the nearest waypoint, then follow the network. If the user drifts more than about 25 m off the route, recompute it. If no path connects the start and the destination, show "No path to this location yet."
+The route line begins at the user's position, goes to the nearest waypoint, then follows the network. It is recalculated on every GPS update. If no path connects the start and the destination, the app shows "No path to this location yet" and still lists the indoor steps. More than 1.5 km from campus, it asks the user to choose a campus start point.
 
 ## Permissions
 

@@ -4,6 +4,8 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **user_app:** Browse by section, search by name, room or teacher, view location details with a map, and navigate from Main Gate or the current location with a route line and written steps. Uses in-memory sample data.
+
 - **admin_app:** Manage routes: draw a route by tapping waypoints or recording GPS, link it to a location, preview it from Main Gate with its length, and name, move or delete waypoints. Locations gained an optional `linked_node_id`.
 - **admin_app:** Manage locations: add, edit and delete within a section, with a section filter, coordinates pasted from Google Maps or picked on the campus map, and indoor steps.
 - **admin_app:** Manage sections: create (suggested types in a dropdown, or a custom name), rename, and delete with confirmation. Added the shared theme, data models, repository interface with in-memory sample data, map packages and location permissions.
