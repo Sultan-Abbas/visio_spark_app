@@ -100,9 +100,6 @@ Search and route-finding also run on the phone, so the apps need no endpoint for
 
 ## Admin login
 
-> **Not yet tested.** The code is written but no login has been run against the
-> database. Install the dependencies, create an admin and try it before relying on it.
-
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/auth/login` | `{username, password}` &rarr; `{access_token, username}` |
