@@ -34,6 +34,28 @@ Use the **session-mode pooler** host (`aws-1-<region>.pooler.supabase.com`, port
 user `postgres.<project-ref>`), not the direct `db.<project-ref>.supabase.co` host: direct
 connections are IPv6-only, which most networks cannot reach.
 
+## Deploy to Render
+
+The apps need a public URL, so the backend runs on Render from the `Dockerfile` here.
+
+1. On Render: **New → Web Service**, connect this repository.
+2. **Root Directory:** `backend` — **Runtime:** Docker. Render reads the `Dockerfile` and
+   passes in `PORT` itself, so leave the build and start commands empty.
+3. Add the environment variables under **Environment** (same keys as `.env.example`):
+   `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`. Never commit the real values.
+4. Deploy, then check `https://<service>.onrender.com/health` returns `{"status":"ok"}`.
+5. Point both apps at that URL.
+
+Run the same image locally with:
+
+```sh
+docker build -t campus-navigator-backend backend
+docker run --rm -p 8000:8000 --env-file backend/.env campus-navigator-backend
+```
+
+On Render's free plan the service sleeps when idle, so the first request after a pause is
+slow. Open the URL a few minutes before the demo to wake it.
+
 ## Endpoints
 
 | Method | Path | Purpose |

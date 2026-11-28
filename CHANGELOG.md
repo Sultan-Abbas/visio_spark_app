@@ -4,6 +4,8 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **backend:** Added a `Dockerfile` and `.dockerignore` so the service can be deployed to Render, with the deploy steps in the backend README.
+
 - **backend:** Chose FastAPI with SQLAlchemy (async) on the team's Supabase Postgres database. Added sections, locations and routes with full create, read, update and delete, search by name, room or teacher, CORS for the apps, and a sample-data script (3 sections x 2 locations). Verified against the live database. Connects through the session-mode pooler because Supabase's direct host is IPv6-only. Next: realign the tables to the waypoint network in `docs/backend.md`.
 
 - **admin_app / user_app:** Added web support so both apps run in Chrome. On the home screen, Back now needs two presses to exit ("Press back again to exit"), on Android.
