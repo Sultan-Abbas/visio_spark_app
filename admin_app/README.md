@@ -6,7 +6,7 @@ The Flutter app admins use to set up campus data for the User/Visitor App.
 
 | Feature | Status |
 |---|---|
-| Manage sections (create, rename, delete) | Planned |
+| Manage sections (create, rename, delete) | Done (sample data, no backend yet) |
 | Manage locations (add, edit, delete) | Planned |
 | Manage routes (record GPS or add waypoints) | Planned |
 

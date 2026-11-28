@@ -1,30 +1,45 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:campus_navigator_admin/data/campus_store.dart';
+import 'package:campus_navigator_admin/data/sample_repository.dart';
+import 'package:campus_navigator_admin/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:campus_navigator_admin/main.dart';
+Future<CampusStore> pumpApp(WidgetTester tester) async {
+  final store = CampusStore(SampleRepository());
+  await store.load();
+  await tester.pumpWidget(AdminApp(store: store));
+  await tester.pumpAndSettle();
+  return store;
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('creates a section from the dropdown', (tester) async {
+    final store = await pumpApp(tester);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(store.sections.last.name, 'Examination Halls');
+    expect(find.text('Examination Halls'), findsOneWidget);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('deleting a section asks first and removes its locations', (
+    tester,
+  ) async {
+    final store = await pumpApp(tester);
+
+    await tester.tap(find.byTooltip('Section options').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Its 2 locations will also be deleted.'), findsOneWidget);
+    expect(store.sections, hasLength(3));
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(store.sections, hasLength(2));
+    expect(store.locations, hasLength(4));
   });
 }
