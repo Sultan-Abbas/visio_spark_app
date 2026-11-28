@@ -2,11 +2,12 @@
 #   fly launch --no-deploy --copy-config   (first time; pick a unique app name)
 #   fly secrets import < .env               (database connection, never committed)
 #   fly deploy
-# App names are global on Fly; change `app` if this one is taken.
-app = "campus-navigator-backend"
+# Matches the app created with `fly launch` on 2026-11-28.
+app = "visio-spark-app"
 
-# Tokyo, next to the Supabase database (aws-1-ap-northeast-1), so each query is fast.
-primary_region = "nrt"
+# Singapore, chosen at launch. Tokyo ("nrt") sits next to the Supabase database
+# (aws-1-ap-northeast-1) and would make each query faster; see backend/README.md.
+primary_region = "sin"
 
 [build]
   dockerfile = "Dockerfile"
@@ -23,6 +24,7 @@ primary_region = "nrt"
   auto_stop_machines = "stop"
   auto_start_machines = true
   min_machines_running = 0
+  processes = ["app"]
 
   [[http_service.checks]]
     grace_period = "20s"
@@ -32,5 +34,6 @@ primary_region = "nrt"
     timeout = "5s"
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "1gb"

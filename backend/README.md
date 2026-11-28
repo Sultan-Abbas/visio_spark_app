@@ -46,7 +46,8 @@ fly deploy
 
 Check `https://<app>.fly.dev/health` returns `{"status":"ok"}`, then set `API_URL=https://<app>.fly.dev` in the repo's `app.env` and rebuild the apps.
 
-- **Region:** `nrt` (Tokyo), next to the Supabase database, so each query is quick.
+- **App:** `visio-spark-app`, so the URL is `https://visio-spark-app.fly.dev`.
+- **Region:** `sin` (Singapore). The database is in Tokyo, so each query crosses to Japan; to make it faster, move the app with `fly regions set nrt` and redeploy.
 - **Sleeping:** machines stop when idle and start on the next request, which is slower. On demo day, run `fly scale count 1` and set `min_machines_running = 1` in `fly.toml`, or open `/health` a few minutes before judging.
 - **Secrets:** live only in Fly (`fly secrets list` shows names, not values). `.dockerignore` keeps `.env` out of the image.
 
