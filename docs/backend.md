@@ -23,7 +23,7 @@ Campus centre used by both apps: **33.744049, 72.786442** (COMSATS University Is
 2. **Create the 4 tables or collections** below.
 3. **Create, read, update and delete** for all 4.
 4. **Delete rules**
-   - Deleting a section: block it while it still has locations, or delete its locations too. Agree on which with the frontend.
+   - Deleting a section also deletes its locations (the app warns the admin first).
    - Deleting a path node: also delete every edge connected to it.
 5. **Access rules**
    - The Admin App can read and write.
@@ -61,6 +61,7 @@ Field names must match exactly; the frontend reads them by these names. Change t
 | `description` | text, optional | |
 | `lat`, `lng` | decimal, required | The location's map position |
 | `indoor_steps` | list of text | e.g. "Enter Block A", "Second door on the left" |
+| `linked_node_id` | links to `path_nodes.id`, optional | Waypoint where this location's route ends; set to null if that waypoint is deleted |
 
 ### `path_nodes` (waypoints)
 
@@ -91,7 +92,7 @@ The frontend uses one Dart data interface. The backend person fills in a version
 | `getLocations({sectionId})` | Both |
 | `addLocation()`, `updateLocation()`, `deleteLocation()` | Admin |
 | `getPathNetwork()`: all nodes and edges in one call | Both |
-| `addNode()`, `moveNode()`, `deleteNode()`, `addEdge()`, `deleteEdge()` | Admin |
+| `addNode()` (returns the new id), `updateNode()`, `deleteNode()`, `addEdge()` | Admin |
 
 Search and route calculation happen on the phone, so the backend needs no endpoint for them.
 

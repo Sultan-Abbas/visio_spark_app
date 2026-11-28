@@ -16,14 +16,16 @@ Admins use this app to set up the sections, locations and routes that the User A
 | 2 | Section's locations | Lists the locations in one section. Add, edit or delete them (delete asks for confirmation). Shows a message when the section is empty. |
 | 3 | Location form | Name, section, building or floor, room number or description, coordinates, and indoor steps. |
 | 4 | Map picker | Tap the map to set a location's coordinates. |
-| 5 | Waypoint editor | Tap the map to add waypoints along campus walkways, or record GPS points while walking. Connect waypoints into paths; drag to move, long-press to delete. Every location routes over this one network. |
-| 6 | Route preview | Pick any start and location and see the computed route, to check every location is connected. |
+| 5 | Routes | Lists every location and whether its route works, with the length from Main Gate. |
+| 6 | Route editor | Tap the map or existing waypoints, or record GPS while walking, then save to link the route to the location. Shows the saved route as a preview. Long-press a waypoint to name, move or delete it. Every route shares one network. |
 
 ## Screen flow
 
 ```
 Sections ──► Section's locations ──► Location form ──► Map picker
-Sections ──► Waypoint editor ──► Route preview
+Routes   ──► Route editor
+
+Bottom tabs: Sections, Locations, Routes
 ```
 
 ## UX rules (from the brief)

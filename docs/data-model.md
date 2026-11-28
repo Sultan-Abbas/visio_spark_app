@@ -22,6 +22,8 @@ The path nodes and edges form one **campus path network**. The admin draws it on
 
 No route is stored per location, so a new location needs only a pin. It routes automatically.
 
+Each location also keeps `linked_node_id`: the waypoint where its route ends. The User App routes from the start to that waypoint, then to the location pin.
+
 ## Location fields
 
 `name`, `section`, `building`, `floor`, `room_number`, `teacher_name`, `description`, `lat`/`lng`, `indoor_steps`. Full types are in [backend.md](backend.md).

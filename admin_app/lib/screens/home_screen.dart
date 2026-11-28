@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/campus_store.dart';
 import 'locations_screen.dart';
+import 'routes_screen.dart';
 import 'sections_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -59,6 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
               sectionId: _sectionId,
               onSectionChanged: (id) => setState(() => _sectionId = id),
             ),
+            RoutesScreen(store: store),
           ],
         ),
         bottomNavigationBar: NavigationBar(
@@ -72,6 +74,10 @@ class _HomeScreenState extends State<HomeScreen> {
             NavigationDestination(
               icon: Icon(Icons.place_outlined),
               label: 'Locations',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.route_outlined),
+              label: 'Routes',
             ),
           ],
         ),

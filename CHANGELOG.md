@@ -4,6 +4,7 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **admin_app:** Manage routes: draw a route by tapping waypoints or recording GPS, link it to a location, preview it from Main Gate with its length, and name, move or delete waypoints. Locations gained an optional `linked_node_id`.
 - **admin_app:** Manage locations: add, edit and delete within a section, with a section filter, coordinates pasted from Google Maps or picked on the campus map, and indoor steps.
 - **admin_app:** Manage sections: create (suggested types in a dropdown, or a custom name), rename, and delete with confirmation. Added the shared theme, data models, repository interface with in-memory sample data, map packages and location permissions.
 - **Docs:** Updated `data-model.md`, `admin-app.md` and `navigation.md` to the shared waypoint network, so they match `backend.md`. Ignored local WhatsApp screenshots in git.
