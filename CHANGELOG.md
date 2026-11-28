@@ -4,6 +4,8 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **Repo:** Added `app.env.example`: the apps' settings (`API_URL`, `SAMPLE_DATA`), passed with `--dart-define-from-file=../app.env`. The local `app.env` is git-ignored. Debug Android builds may now call an `http://` backend on this computer. Verified the backend in Docker against Supabase: every create, rename, update and delete the Admin App makes, including the cascades.
+
 - **admin_app / user_app:** Connected both apps to the FastAPI backend through `ApiRepository` (`lib/data/api_repository.dart`). The backend address comes from `--dart-define=API_URL=...` (default `http://localhost:8000`); `--dart-define=SAMPLE_DATA=true` switches back to the built-in sample data.
 
 - **backend:** Realigned the tables and endpoints to `docs/backend.md`, so the apps can read them: sections gained `color` and `icon`, locations use `lat`/`lng` and `linked_node_id`, and the per-location routes table was replaced by the shared waypoint network (`path_nodes`, `path_edges`) with `GET /path-network`. Ids are sent as strings to match the apps' Dart models. Deleting a waypoint now removes its walkways and unlinks the locations that ended there. Verified against the live database.

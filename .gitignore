@@ -27,3 +27,6 @@ WhatsApp Image *
 *.jks
 **/android/key.properties
 .claude/settings.local.json
+
+# Local app config (see app.env.example)
+app.env

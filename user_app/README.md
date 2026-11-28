@@ -33,11 +33,10 @@ flutter run
 In Chrome, against the backend on this computer (start it first, see `backend/README.md`):
 
 ```sh
-flutter run -d chrome --web-port 5002
+cp ../app.env.example ../app.env   # once; then edit API_URL
+flutter run -d chrome --web-port 5002 --dart-define-from-file=../app.env
 ```
 
-Against the deployed backend: add `--dart-define=API_URL=https://<service>.onrender.com`.
-From an Android emulator to this computer: `--dart-define=API_URL=http://10.0.2.2:8000`.
-Without any backend: add `--dart-define=SAMPLE_DATA=true`.
+`app.env` sets `API_URL` (where the backend is) and `SAMPLE_DATA` (`true` = no backend). Its comments list the address to use for Chrome, an Android emulator, a phone on Wi-Fi and Render. It is compiled into the app, so it must never hold secrets; the database password lives only in `backend/.env`.
 
 On Android, press Back twice on the home screen to exit.
