@@ -1,5 +1,7 @@
 # Google Maps Setup
 
+> **Not used.** Both apps use `flutter_map` with OpenStreetMap, which needs no API key. Keep this only if the team switches to Google Maps.
+
 How to get a Google Maps API key for free and keep it safe.
 
 ## 1. Get the key

@@ -9,7 +9,7 @@ Documentation for the Campus Navigator apps (VisioSpark 2026). The campus is **C
 | [backend.md](backend.md) | What the backend must build: tables, rules, sample data, and why the map itself doesn't need it |
 | [data-model.md](data-model.md) | The section, location and route data both apps share |
 | [navigation.md](navigation.md) | How we guide users to a room: map route outdoors, text steps indoors |
-| [google-maps-setup.md](google-maps-setup.md) | Getting a free Google Maps API key and keeping it safe |
+| [google-maps-setup.md](google-maps-setup.md) | Not used (the apps use OpenStreetMap); kept in case the team switches |
 
 ## Core flow (from the brief)
 
