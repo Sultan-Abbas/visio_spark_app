@@ -6,6 +6,7 @@ Documentation for the Campus Navigator apps (VisioSpark 2026). The campus is **C
 |---|---|
 | [admin-app.md](admin-app.md) | Admin App features and its 6 screens |
 | [user-app.md](user-app.md) | User/Visitor App features and its 5 screens |
+| [backend.md](backend.md) | What the backend must build: tables, rules, sample data, and why the map itself doesn't need it |
 | [data-model.md](data-model.md) | The section, location and route data both apps share |
 | [navigation.md](navigation.md) | How we guide users to a room: map route outdoors, text steps indoors |
 | [google-maps-setup.md](google-maps-setup.md) | Getting a free Google Maps API key and keeping it safe |
