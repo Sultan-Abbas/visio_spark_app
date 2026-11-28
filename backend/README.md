@@ -34,7 +34,23 @@ Use the **session-mode pooler** host (`aws-1-<region>.pooler.supabase.com`, port
 user `postgres.<project-ref>`), not the direct `db.<project-ref>.supabase.co` host: direct
 connections are IPv6-only, which most networks cannot reach.
 
-## Deploy to Render
+## Deploy to Fly.io
+
+The team deploys with Fly.io, using `fly.toml` and the `Dockerfile` here. Install the Fly CLI (`flyctl`) and sign in with `fly auth login`, then, from `backend/`:
+
+```sh
+fly launch --no-deploy --copy-config   # first time only; pick a unique app name
+fly secrets import < .env               # DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD
+fly deploy
+```
+
+Check `https://<app>.fly.dev/health` returns `{"status":"ok"}`, then set `API_URL=https://<app>.fly.dev` in the repo's `app.env` and rebuild the apps.
+
+- **Region:** `nrt` (Tokyo), next to the Supabase database, so each query is quick.
+- **Sleeping:** machines stop when idle and start on the next request, which is slower. On demo day, run `fly scale count 1` and set `min_machines_running = 1` in `fly.toml`, or open `/health` a few minutes before judging.
+- **Secrets:** live only in Fly (`fly secrets list` shows names, not values). `.dockerignore` keeps `.env` out of the image.
+
+## Deploy to Render (alternative)
 
 The apps need a public URL, so the backend runs on Render from the `Dockerfile` here.
 
