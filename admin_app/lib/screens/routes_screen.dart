@@ -7,6 +7,7 @@ import '../models.dart';
 import '../router.dart';
 import '../routing.dart';
 import '../theme.dart';
+import '../theme_controller.dart';
 import '../widgets/common.dart';
 
 /// Every destination and whether it has a working route.
@@ -28,7 +29,7 @@ class RoutesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Routes'),
-        actions: const [AdminAvatar()],
+        actions: const [ThemeToggleButton(), AdminAvatar()],
       ),
       body: store.locations.isEmpty
           ? const EmptyState(

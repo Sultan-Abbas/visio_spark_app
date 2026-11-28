@@ -7,6 +7,7 @@ import '../models.dart';
 import '../router.dart';
 import '../routing.dart';
 import '../theme.dart';
+import '../theme_controller.dart';
 import '../widgets/common.dart';
 import 'sections_screen.dart';
 
@@ -69,6 +70,7 @@ class DashboardScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const ThemeToggleButton(),
                   const AdminAvatar(),
                 ],
               ),

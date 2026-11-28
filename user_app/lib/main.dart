@@ -9,6 +9,7 @@ import 'data/sample_repository.dart';
 import 'recent_places.dart';
 import 'router.dart';
 import 'theme.dart';
+import 'theme_controller.dart';
 
 /// Run with `--dart-define=SAMPLE_DATA=true` to use built-in data
 /// instead of the backend.
@@ -25,6 +26,7 @@ void main() {
           create: (_) => CampusStore(_repository())..load(),
         ),
         ChangeNotifierProvider(create: (_) => RecentPlaces()),
+        ChangeNotifierProvider(create: (_) => ThemeController()),
       ],
       child: const UserApp(),
     ),
@@ -48,10 +50,23 @@ class _UserAppState extends State<UserApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-    title: 'Campus Navigator',
-    debugShowCheckedModeBanner: false,
-    theme: buildTheme(),
-    routerConfig: _router,
-  );
+  Widget build(BuildContext context) {
+    final mode = context.watch<ThemeController>().mode;
+    return MaterialApp.router(
+      title: 'Campus Navigator',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: mode,
+      // Colours switch at once; no cross-fade between the two palettes.
+      themeAnimationDuration: Duration.zero,
+      routerConfig: _router,
+      builder: (context, child) {
+        final brightness = Theme.of(context).brightness;
+        AppColors.useDark(brightness == Brightness.dark);
+        // Rebuild every page so widgets that read AppColors pick up the mode.
+        return KeyedSubtree(key: ValueKey(brightness), child: child!);
+      },
+    );
+  }
 }

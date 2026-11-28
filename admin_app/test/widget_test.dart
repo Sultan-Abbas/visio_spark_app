@@ -2,6 +2,7 @@ import 'package:campus_navigator_admin/coordinates.dart';
 import 'package:campus_navigator_admin/data/campus_store.dart';
 import 'package:campus_navigator_admin/data/sample_repository.dart';
 import 'package:campus_navigator_admin/main.dart';
+import 'package:campus_navigator_admin/theme_controller.dart';
 import 'package:campus_navigator_admin/widgets/campus_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +13,13 @@ Future<CampusStore> pumpApp(WidgetTester tester) async {
   final store = CampusStore(SampleRepository());
   await store.load();
   await tester.pumpWidget(
-    ChangeNotifierProvider.value(value: store, child: const AdminApp()),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: store),
+        ChangeNotifierProvider(create: (_) => ThemeController()),
+      ],
+      child: const AdminApp(),
+    ),
   );
   await tester.pumpAndSettle();
   // The app opens on the Dashboard; most tests start from Sections.
@@ -82,7 +89,13 @@ void main() {
     final store = CampusStore(SampleRepository());
     await store.load();
     await tester.pumpWidget(
-      ChangeNotifierProvider.value(value: store, child: const AdminApp()),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: store),
+          ChangeNotifierProvider(create: (_) => ThemeController()),
+        ],
+        child: const AdminApp(),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -99,5 +112,26 @@ void main() {
     expect(parseCoordinates('33.7'), isNull);
     expect(parseCoordinates('200, 72'), isNull);
     expect(parseCoordinates('NaN, NaN'), isNull);
+  });
+
+  testWidgets('the theme button switches to dark mode and back', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(
+      Theme.of(tester.element(find.text('Sections').first)).brightness,
+      Brightness.light,
+    );
+
+    await tester.tap(find.byTooltip('Dark mode'));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.text('Sections').first)).brightness,
+      Brightness.dark,
+    );
+
+    await tester.tap(find.byTooltip('Light mode'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Dark mode'), findsOneWidget);
   });
 }

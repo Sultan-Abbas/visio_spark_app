@@ -4,27 +4,53 @@ import 'package:google_fonts/google_fonts.dart';
 import 'models.dart';
 
 /// "Mint Signal" design (see /theme). Keep identical in both apps.
+///
+/// Brand colours are the same in light and dark mode. The others follow the
+/// current mode, which the app's builder sets with [AppColors.useDark].
 abstract final class AppColors {
+  static bool _dark = false;
+
+  /// Whether the dark palette is in use.
+  static bool get isDark => _dark;
+
+  static void useDark(bool dark) => _dark = dark;
+
+  // Brand colours: identical in both modes.
   static const primary = Color(0xFF11786C);
   static const primaryDark = Color(0xFF0B5A51);
-  static const ink = Color(0xFF12332E);
-  static const muted = Color(0xFF5E7C75);
-  static const background = Color(0xFFF2F8F5);
-  static const surface = Colors.white;
-  static const mintTint = Color(0xFFE2F0EA);
-  static const border = Color(0xFFCFE5DD);
-  static const danger = Color(0xFFB42318);
-  static const dangerTint = Color(0xFFFFE0D6);
+  static const danger = Color(0xFFD64535);
   static const destination = Color(0xFFF29D0B);
-  static const highlight = Color(0xFFFCE8B2);
-  static const network = Color(0xFFA9CFC3);
+
+  // Mode colours.
+  static Color get ink =>
+      _dark ? const Color(0xFFE3F1EC) : const Color(0xFF12332E);
+  static Color get muted =>
+      _dark ? const Color(0xFF94B3AB) : const Color(0xFF5E7C75);
+  static Color get background =>
+      _dark ? const Color(0xFF0D1917) : const Color(0xFFF2F8F5);
+  static Color get surface => _dark ? const Color(0xFF162624) : Colors.white;
+  static Color get mintTint =>
+      _dark ? const Color(0xFF1D3934) : const Color(0xFFE2F0EA);
+  static Color get border =>
+      _dark ? const Color(0xFF2B433E) : const Color(0xFFCFE5DD);
+  static Color get dangerTint =>
+      _dark ? const Color(0xFF47231F) : const Color(0xFFFFE0D6);
+  static Color get highlight =>
+      _dark ? const Color(0xFF5A4A1E) : const Color(0xFFFCE8B2);
+  static Color get network =>
+      _dark ? const Color(0xFF3F6B61) : const Color(0xFFA9CFC3);
+
+  /// Teal text and links: brighter in dark mode so they stay readable.
+  static Color get accent => _dark ? const Color(0xFF4CC3B1) : primary;
 }
 
 /// Kept for older call sites.
 const brandColor = AppColors.primary;
 
-ThemeData buildTheme() {
+ThemeData buildTheme([Brightness brightness = Brightness.light]) {
+  AppColors.useDark(brightness == Brightness.dark);
   final scheme = ColorScheme.fromSeed(
+    brightness: brightness,
     seedColor: AppColors.primary,
     primary: AppColors.primary,
     onPrimary: Colors.white,
@@ -35,10 +61,11 @@ ThemeData buildTheme() {
     outline: AppColors.border,
     error: AppColors.danger,
   );
-  final text = GoogleFonts.plusJakartaSansTextTheme().apply(
-    bodyColor: AppColors.ink,
-    displayColor: AppColors.ink,
-  );
+  final base = brightness == Brightness.dark
+      ? ThemeData.dark().textTheme
+      : ThemeData.light().textTheme;
+  final text = GoogleFonts.plusJakartaSansTextTheme(base)
+      .apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
   const buttonSize = Size(48, 52);
   final buttonText = text.labelLarge?.copyWith(
@@ -52,6 +79,7 @@ ThemeData buildTheme() {
       );
 
   return ThemeData(
+    brightness: brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.background,
     textTheme: text,
@@ -73,7 +101,7 @@ ThemeData buildTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     listTileTheme: ListTileThemeData(
-      iconColor: AppColors.primary,
+      iconColor: AppColors.accent,
       titleTextStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
       subtitleTextStyle: text.bodySmall?.copyWith(color: AppColors.muted),
     ),
@@ -89,16 +117,16 @@ ThemeData buildTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.primary,
+        foregroundColor: AppColors.accent,
         minimumSize: buttonSize,
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
         shape: shape,
         textStyle: buttonText,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.primary,
+        foregroundColor: AppColors.accent,
         textStyle: buttonText,
       ),
     ),
@@ -112,12 +140,12 @@ ThemeData buildTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.surface,
-      labelStyle: const TextStyle(color: AppColors.muted),
-      floatingLabelStyle: const TextStyle(
+      labelStyle: TextStyle(color: AppColors.muted),
+      floatingLabelStyle: TextStyle(
         color: AppColors.primary,
         fontWeight: FontWeight.w600,
       ),
-      hintStyle: const TextStyle(color: AppColors.muted),
+      hintStyle: TextStyle(color: AppColors.muted),
       prefixIconColor: AppColors.muted,
       border: field(AppColors.border),
       enabledBorder: field(AppColors.border),
@@ -131,7 +159,7 @@ ThemeData buildTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       titleTextStyle: text.titleLarge?.copyWith(fontWeight: FontWeight.w800),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
+    bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -169,8 +197,8 @@ ThemeData buildTheme() {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
-    dividerTheme: const DividerThemeData(color: AppColors.border),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
+    dividerTheme: DividerThemeData(color: AppColors.border),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
       color: AppColors.primary,
     ),
   );
@@ -221,6 +249,9 @@ Color sectionColor(Section? section) {
 }
 
 Color sectionTint(Section? section) {
+  if (AppColors.isDark) {
+    return Color.lerp(sectionColor(section), AppColors.surface, 0.72)!;
+  }
   final known = _known[section?.name.trim().toLowerCase()];
   return known?.tint ?? Color.lerp(sectionColor(section), Colors.white, 0.82)!;
 }

@@ -291,7 +291,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
             minChildSize: 0.2,
             maxChildSize: 0.8,
             builder: (context, scroll) => Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 boxShadow: [
@@ -416,7 +416,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
     selected: _start == value,
     showCheckmark: false,
     selectedColor: AppColors.mintTint,
-    side: const BorderSide(color: AppColors.border),
+    side: BorderSide(color: AppColors.border),
     onSelected: (_) {
       if (_start != value) _changeStart(value);
     },

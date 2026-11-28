@@ -6,6 +6,7 @@ import '../data/campus_store.dart';
 import '../models.dart';
 import '../router.dart';
 import '../theme.dart';
+import '../theme_controller.dart';
 import '../widgets/common.dart';
 import 'section_dialog.dart';
 
@@ -71,7 +72,7 @@ class SectionsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Sections'),
-        actions: const [AdminAvatar()],
+        actions: const [ThemeToggleButton(), AdminAvatar()],
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add-section',

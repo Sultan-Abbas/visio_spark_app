@@ -8,6 +8,7 @@ import '../recent_places.dart';
 import '../router.dart';
 import '../search.dart';
 import '../theme.dart';
+import '../theme_controller.dart';
 import '../widgets/common.dart';
 import '../widgets/error_view.dart';
 import '../widgets/location_tile.dart';
@@ -201,6 +202,7 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+        const ThemeToggleButton(),
         const CircleAvatar(
           radius: 22,
           backgroundColor: AppColors.primary,
@@ -292,7 +294,7 @@ class _RecentRow extends StatelessWidget {
     onTap: () => context.push(AppRoutes.location(location.id)),
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(

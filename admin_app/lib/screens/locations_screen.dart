@@ -6,6 +6,7 @@ import '../data/campus_store.dart';
 import '../models.dart';
 import '../router.dart';
 import '../theme.dart';
+import '../theme_controller.dart';
 import '../widgets/common.dart';
 
 class LocationsScreen extends StatelessWidget {
@@ -56,7 +57,7 @@ class LocationsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Locations'),
-        actions: const [AdminAvatar()],
+        actions: const [ThemeToggleButton(), AdminAvatar()],
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add-location',

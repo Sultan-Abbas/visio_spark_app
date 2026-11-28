@@ -20,7 +20,7 @@ Screens and details: [docs/user-app.md](../docs/user-app.md). All docs: [docs/](
 | State | `provider`: `CampusStore` is provided in `lib/main.dart`; screens call `context.watch<CampusStore>()` |
 | Navigation | `go_router`: paths in `lib/router.dart` (`AppRoutes`) |
 | Data source | `lib/data/api_repository.dart` (backend); `sample_repository.dart` with `SAMPLE_DATA=true` |
-| Look | `lib/theme.dart` (Mint Signal, identical in both apps) |
+| Look | `lib/theme.dart` (Mint Signal, light and dark, identical in both apps); `lib/theme_controller.dart` switches modes |
 | Error screens | `lib/widgets/error_view.dart` |
 
 ## Run

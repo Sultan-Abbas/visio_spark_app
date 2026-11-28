@@ -10,8 +10,6 @@ enum ErrorKind {
     icon: Icons.cloud_off_rounded,
     title: "Can't reach campus data",
     message: 'Check your internet connection and try again.',
-    tint: AppColors.dangerTint,
-    color: AppColors.danger,
   ),
 
   /// A link or address that doesn't match any screen.
@@ -19,8 +17,6 @@ enum ErrorKind {
     icon: Icons.explore_off_rounded,
     title: 'Page not found',
     message: "This page doesn't exist. Let's get you back on track.",
-    tint: AppColors.highlight,
-    color: Color(0xFFB7860B),
   ),
 
   /// A section or location that was deleted or never existed.
@@ -28,8 +24,6 @@ enum ErrorKind {
     icon: Icons.wrong_location_rounded,
     title: 'No longer available',
     message: 'This place may have been removed by the campus admin.',
-    tint: AppColors.mintTint,
-    color: AppColors.primary,
   ),
 
   /// Anything unexpected.
@@ -37,23 +31,29 @@ enum ErrorKind {
     icon: Icons.error_outline_rounded,
     title: 'Something went wrong',
     message: 'Please try again in a moment.',
-    tint: AppColors.dangerTint,
-    color: AppColors.danger,
   );
 
   const ErrorKind({
     required this.icon,
     required this.title,
     required this.message,
-    required this.tint,
-    required this.color,
   });
 
   final IconData icon;
   final String title;
   final String message;
-  final Color tint;
-  final Color color;
+
+  Color get tint => switch (this) {
+    connection || unknown => AppColors.dangerTint,
+    notFound => AppColors.highlight,
+    gone => AppColors.mintTint,
+  };
+
+  Color get color => switch (this) {
+    connection || unknown => AppColors.danger,
+    notFound => const Color(0xFFB7860B),
+    gone => AppColors.accent,
+  };
 }
 
 /// A centred error message with an icon and up to two actions.
