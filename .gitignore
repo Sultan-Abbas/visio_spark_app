@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / editor
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Flutter / Dart (each app also has its own .gitignore)
+**/.dart_tool/
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+
+# Secrets and local config
+.env
+.env.*
+*.keystore
+*.jks
+**/android/key.properties
+.claude/settings.local.json
