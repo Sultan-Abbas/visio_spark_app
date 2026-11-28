@@ -12,6 +12,7 @@ Admins use this app to set up the sections, locations and routes that the User A
 
 | # | Screen | What it does |
 |---|---|---|
+| − | Sign in | Username and password, checked by the backend. Shown first, and again when the session expires. Accounts are created on the server (`python -m app.create_admin <username> <password>`); there is no sign-up. |
 | 0 | Dashboard (Home tab) | Totals, routes-recorded progress, Quick actions (+ Section, + Location, Record route) and Needs attention: locations without a working route, each with **Fix**. |
 | 1 | Sections | Lists all sections. Create or rename a section in a dialog; delete it after a confirmation. |
 | 2 | Section's locations | Lists the locations in one section. Add, edit or delete them (delete asks for confirmation). Shows a message when the section is empty. |

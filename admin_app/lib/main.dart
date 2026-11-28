@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'auth/auth_controller.dart';
 import 'data/api_repository.dart';
 import 'data/campus_repository.dart';
 import 'data/campus_store.dart';
@@ -11,19 +12,21 @@ import 'theme.dart';
 import 'theme_controller.dart';
 
 /// Run with `--dart-define=SAMPLE_DATA=true` to use built-in data
-/// instead of the backend.
+/// instead of the backend (no sign-in then).
 const _useSampleData = bool.fromEnvironment('SAMPLE_DATA');
 
-CampusRepository _repository() =>
-    _useSampleData ? SampleRepository() : ApiRepository();
-
 void main() {
+  final auth = _useSampleData
+      ? AuthController.offline()
+      : (AuthController()..restore());
+  final CampusRepository repository = _useSampleData
+      ? SampleRepository()
+      : ApiRepository(token: () => auth.token, onUnauthorized: auth.expire);
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => CampusStore(_repository())..load(),
-        ),
+        ChangeNotifierProvider.value(value: auth),
+        ChangeNotifierProvider(create: (_) => CampusStore(repository)..load()),
         ChangeNotifierProvider(create: (_) => ThemeController()),
       ],
       child: const AdminApp(),
@@ -39,7 +42,7 @@ class AdminApp extends StatefulWidget {
 }
 
 class _AdminAppState extends State<AdminApp> {
-  final GoRouter _router = buildRouter();
+  late final GoRouter _router = buildRouter(context.read<AuthController>());
 
   @override
   void dispose() {

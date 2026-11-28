@@ -1,12 +1,15 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
+import 'auth/auth_controller.dart';
 import 'data/campus_store.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/location_form_screen.dart';
 import 'screens/locations_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/map_picker_screen.dart';
 import 'screens/route_editor_screen.dart';
 import 'screens/routes_screen.dart';
@@ -17,6 +20,8 @@ import 'widgets/error_view.dart';
 /// App paths, so screens never build path strings by hand.
 abstract final class AppRoutes {
   static const home = '/home';
+  static const login = '/login';
+  static const starting = '/starting';
   static const sections = '/sections';
   static const routes = '/routes';
   static const pickOnMap = '/pick-on-map';
@@ -37,9 +42,29 @@ abstract final class AppRoutes {
 }
 
 /// Screens read [CampusStore] from Provider, so routes pass only ids.
-GoRouter buildRouter() => GoRouter(
+GoRouter buildRouter(AuthController auth) => GoRouter(
   initialLocation: AppRoutes.home,
+  refreshListenable: auth,
+  // Everything but the login page needs a signed-in admin.
+  redirect: (context, state) {
+    final at = state.matchedLocation;
+    if (auth.status == AuthStatus.checking) {
+      return at == AppRoutes.starting ? null : AppRoutes.starting;
+    }
+    if (!auth.signedIn) {
+      return at == AppRoutes.login ? null : AppRoutes.login;
+    }
+    return at == AppRoutes.login || at == AppRoutes.starting
+        ? AppRoutes.home
+        : null;
+  },
   routes: [
+    GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
+    GoRoute(
+      path: AppRoutes.starting,
+      builder: (_, _) =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) =>
           DoubleBackToExit(child: HomeScreen(shell: shell)),

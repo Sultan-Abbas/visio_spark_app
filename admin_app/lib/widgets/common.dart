@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:provider/provider.dart';
+
+import '../auth/auth_controller.dart';
 import '../theme.dart';
 
 class EmptyState extends StatelessWidget {
@@ -90,20 +93,87 @@ Future<bool> confirmDelete(
   return result ?? false;
 }
 
-/// The "AD" badge shown at the right of every admin page header.
+/// The admin's initials at the right of every page header; tap it to see
+/// who is signed in and to sign out.
 class AdminAvatar extends StatelessWidget {
   const AdminAvatar({super.key});
 
+  Future<void> _signOut(BuildContext context) async {
+    final auth = context.read<AuthController>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: Text(
+          'You will need to sign in again to change sections, places or routes.',
+          style: TextStyle(color: AppColors.muted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await auth.signOut();
+  }
+
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.only(right: 16),
-    child: CircleAvatar(
-      radius: 20,
-      backgroundColor: AppColors.primary,
-      foregroundColor: Colors.white,
-      child: Text('AD', style: TextStyle(fontWeight: FontWeight.w800)),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthController>();
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: PopupMenuButton<String>(
+        tooltip: 'Account',
+        position: PopupMenuPosition.under,
+        onSelected: (_) => _signOut(context),
+        itemBuilder: (context) => [
+          PopupMenuItem<String>(
+            enabled: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Signed in as',
+                  style: TextStyle(color: AppColors.muted, fontSize: 12),
+                ),
+                Text(
+                  auth.username ?? 'admin',
+                  style: TextStyle(
+                    color: AppColors.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const PopupMenuDivider(),
+          const PopupMenuItem<String>(
+            value: 'sign-out',
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.logout_rounded),
+              title: Text('Sign out'),
+            ),
+          ),
+        ],
+        child: CircleAvatar(
+          radius: 20,
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          child: Text(
+            auth.initials,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 void showMessage(

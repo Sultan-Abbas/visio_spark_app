@@ -1,3 +1,4 @@
+import 'package:campus_navigator_admin/auth/auth_controller.dart';
 import 'package:campus_navigator_admin/coordinates.dart';
 import 'package:campus_navigator_admin/data/campus_store.dart';
 import 'package:campus_navigator_admin/data/sample_repository.dart';
@@ -17,6 +18,7 @@ Future<CampusStore> pumpApp(WidgetTester tester) async {
       providers: [
         ChangeNotifierProvider.value(value: store),
         ChangeNotifierProvider(create: (_) => ThemeController()),
+        ChangeNotifierProvider(create: (_) => AuthController.offline()),
       ],
       child: const AdminApp(),
     ),
@@ -93,6 +95,7 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: store),
           ChangeNotifierProvider(create: (_) => ThemeController()),
+          ChangeNotifierProvider(create: (_) => AuthController.offline()),
         ],
         child: const AdminApp(),
       ),

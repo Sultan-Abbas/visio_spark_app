@@ -26,12 +26,22 @@ class ApiException implements Exception {
 
 /// Talks to the FastAPI backend (see backend/README.md).
 class ApiRepository implements CampusRepository {
-  ApiRepository({String baseUrl = apiUrl, http.Client? client})
-    : _base = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/'),
-      _client = client ?? http.Client();
+  ApiRepository({
+    String baseUrl = apiUrl,
+    http.Client? client,
+    this.token,
+    this.onUnauthorized,
+  }) : _base = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/'),
+       _client = client ?? http.Client();
 
   final Uri _base;
   final http.Client _client;
+
+  /// The signed-in admin's token, sent as `Authorization: Bearer ...`.
+  final String? Function()? token;
+
+  /// Called when the backend rejects the token (HTTP 401).
+  final void Function()? onUnauthorized;
 
   /// Render's free plan can take a while to wake up.
   static const _timeout = Duration(seconds: 60);
@@ -45,6 +55,9 @@ class ApiRepository implements CampusRepository {
   }) async {
     final request = http.Request(method, _base.resolve(path))
       ..headers['Accept'] = 'application/json';
+    if (token?.call() case final t?) {
+      request.headers['Authorization'] = 'Bearer $t';
+    }
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
@@ -57,6 +70,7 @@ class ApiRepository implements CampusRepository {
     } catch (e) {
       throw ApiException('$method $path failed: $e');
     }
+    if (response.statusCode == 401) onUnauthorized?.call();
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(
         '$method $path returned ${response.statusCode}: ${response.body}',

@@ -4,6 +4,10 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **admin_app:** Added admin sign-in against the backend's `/auth/login`. The login screen opens first; the token is kept on the device (12 hours), checked with `/auth/me` at start-up, and sent as `Authorization: Bearer` with every save. A rejected token returns to the login screen with "Your session has expired". The avatar shows the admin's initials and a Sign out option. Sample-data mode skips sign-in.
+- **backend:** Created the first admin account (`sultan`) in Supabase with `python -m app.create_admin`. On Fly, set a random `JWT_SECRET` and `REQUIRE_AUTH=true`, so saving now needs a signed-in admin while reading stays open for the User App.
+
+- **backend:** Added admin login: an `admin_users` table with bcrypt-hashed passwords, `POST /auth/login` returning a JWT, `GET /auth/me` to check a saved token, `GET /auth/status`, and `python -m app.create_admin` to add one. Every write endpoint is guarded, but only once `REQUIRE_AUTH=true`; it is off by default so the Admin App keeps working until its login screen exists. Reading is always open for the User App. **Not yet tested against the database.**
 - **backend:** Added admin login: an `admin_users` table with bcrypt-hashed passwords, `POST /auth/login` returning a JWT, `GET /auth/me` to check a saved token, `GET /auth/status`, and `python -m app.create_admin` to add one. Every write endpoint is guarded, but only once `REQUIRE_AUTH=true`; it is off by default so the Admin App keeps working until its login screen exists. Reading is always open for the User App. Verified against the live database with the flag both off and on: a wrong password is refused, an expired or missing token is refused, reads stay open, and writes need the token only once enforcement is on.
 
 - **user_app:** Added the bottom navigation bar from the design: Home, Search (a dedicated search page with suggestions) and Saved (bookmarked places, kept on the device with `shared_preferences`; the tab shows a count). Location details have a bookmark button. Section, details and navigation pages open full screen above the tabs.

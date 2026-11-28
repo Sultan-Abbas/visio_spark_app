@@ -16,6 +16,7 @@ Screens and details: [docs/admin-app.md](../docs/admin-app.md). All docs: [docs/
 
 | Part | Where |
 |---|---|
+| Sign-in | `lib/auth/auth_controller.dart`: token from `/auth/login`, kept with `shared_preferences`, sent on every save |
 | State | `provider`: `CampusStore` is provided in `lib/main.dart`; screens call `context.watch<CampusStore>()` |
 | Navigation | `go_router`: paths in `lib/router.dart` (`AppRoutes`) |
 | Data source | `lib/data/api_repository.dart` (backend); `sample_repository.dart` with `SAMPLE_DATA=true` |
