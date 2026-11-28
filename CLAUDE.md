@@ -8,9 +8,21 @@ Rules for working in this repository. The project is **Campus Navigator** (Visio
 |---|---|
 | `admin_app/` | Flutter Admin App: manage sections, locations and routes |
 | `user_app/` | Flutter User/Visitor App: browse, search, view details, navigate |
-| `backend/` | Backend for both apps (tech not chosen yet) |
+| `backend/` | FastAPI + SQLAlchemy (async) on Supabase Postgres; serves both apps |
 
 Each folder has its own `README.md` and `.gitignore`.
+
+## Backend
+
+The backend is **one** FastAPI service on **one** Supabase Postgres database, so an admin's
+write is immediately readable by the User App. Both apps call it over HTTP; neither ever holds
+database credentials. `docs/backend.md` is the contract: its field names must match exactly.
+
+Connect through Supabase's **session-mode pooler** (`aws-1-<region>.pooler.supabase.com`,
+port 5432, user `postgres.<project-ref>`). The direct `db.<project-ref>.supabase.co` host is
+IPv6-only and unreachable from most networks. Credentials live in `backend/.env`, never committed.
+
+Planned deployment: Render, with the `DB_*` values set as environment variables there.
 
 ## Workflow rules
 

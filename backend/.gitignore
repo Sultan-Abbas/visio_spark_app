@@ -5,6 +5,12 @@ build/
 .temp/
 *.log
 
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
 # Secrets and local config
 .env
 .env.*
