@@ -4,9 +4,9 @@ Shared backend for the Campus Navigator Admin and User/Visitor apps.
 
 **Tech:** FastAPI + SQLAlchemy (async) + asyncpg, on the team's Supabase Postgres database.
 
-> **Status:** the first version stores sections, locations and a route per location.
-> It is being realigned to the waypoint network described in [../docs/backend.md](../docs/backend.md)
-> (`path_nodes`, `path_edges`, `linked_node_id`), which is what the apps read.
+The tables and field names follow [../docs/backend.md](../docs/backend.md) exactly, because the
+apps read them by those names. Ids are sent as **strings**, since the apps model every id as a
+Dart `String`; incoming ids may be `"3"` or `3`.
 
 ## Run it
 
@@ -58,23 +58,35 @@ slow. Open the URL a few minutes before the demo to wake it.
 
 ## Endpoints
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/health` | Check the server is up |
-| GET | `/sections` | List sections, ordered by `sort_order` |
-| POST | `/sections` | Create a section |
-| PUT | `/sections/{id}` | Rename or reorder a section |
-| DELETE | `/sections/{id}` | Delete a section and its locations |
-| GET | `/sections/{id}/locations` | Locations in one section |
-| GET | `/locations/search?q=` | Search name, room number and teacher name |
-| GET | `/locations/{id}` | One location with its indoor steps |
-| POST | `/locations` | Add a location |
-| PUT | `/locations/{id}` | Edit a location |
-| DELETE | `/locations/{id}` | Delete a location and its route |
-| GET | `/locations/{id}/route` | The route to a location |
-| POST | `/locations/{id}/route` | Record a route |
-| PUT | `/locations/{id}/route` | Replace a route |
-| DELETE | `/locations/{id}/route` | Delete a route |
+| Method | Path | Purpose | App method |
+|---|---|---|---|
+| GET | `/health` | Check the server is up | |
+| GET | `/sections` | Sections, ordered by `sort_order` | `getSections()` |
+| POST | `/sections` | Create a section | `addSection()` |
+| PUT | `/sections/{id}` | Rename or reorder a section | `renameSection()` |
+| DELETE | `/sections/{id}` | Delete a section **and its locations** | `deleteSection()` |
+| GET | `/locations?section_id=` | All locations, or one section's | `getLocations()` |
+| GET | `/sections/{id}/locations` | Locations in one section | |
+| GET | `/locations/search?q=` | Search name, room number and teacher name | |
+| GET | `/locations/{id}` | One location with its indoor steps | |
+| POST | `/locations` | Add a location | `addLocation()` |
+| PUT | `/locations/{id}` | Edit a location | `updateLocation()` |
+| DELETE | `/locations/{id}` | Delete a location | `deleteLocation()` |
+| GET | `/path-network` | Every waypoint and walkway in one call | `getPathNetwork()` |
+| POST | `/path-nodes` | Add a waypoint; returns it with its new id | `addNode()` |
+| PUT | `/path-nodes/{id}` | Move or rename a waypoint | `updateNode()` |
+| DELETE | `/path-nodes/{id}` | Delete a waypoint, **its walkways**, and unlink locations | `deleteNode()` |
+| POST | `/path-edges` | Connect two waypoints; an existing pair is returned as-is | `addEdge()` |
+| DELETE | `/path-edges/{id}` | Remove a walkway | |
+
+Search and route-finding also run on the phone, so the apps need no endpoint for them.
+
+## How a route is found
+
+The admin draws one campus path network: `path_nodes` (waypoints) joined by `path_edges`
+(walkways). Each location stores `linked_node_id`, the waypoint its route ends at. The User
+App fetches the whole network once and works out the shortest chain of walkways itself, then
+shows the location's `indoor_steps` for the part inside the building.
 
 ## Layout
 
@@ -85,5 +97,5 @@ slow. Open the URL a few minutes before the demo to wake it.
 | `app/database.py` | Async engine, session factory and the `get_db` dependency |
 | `app/models.py` | The database tables |
 | `app/schemas.py` | Request and response shapes |
-| `app/routers/` | The endpoints, one file per resource |
+| `app/routers/` | The endpoints: `sections.py`, `locations.py`, `path_network.py` |
 | `app/seed.py` | Inserts the sample data; safe to run twice |

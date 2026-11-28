@@ -4,6 +4,8 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **backend:** Realigned the tables and endpoints to `docs/backend.md`, so the apps can read them: sections gained `color` and `icon`, locations use `lat`/`lng` and `linked_node_id`, and the per-location routes table was replaced by the shared waypoint network (`path_nodes`, `path_edges`) with `GET /path-network`. Ids are sent as strings to match the apps' Dart models. Deleting a waypoint now removes its walkways and unlinks the locations that ended there. Verified against the live database.
+
 - **admin_app / user_app:** Moved state management to `provider`. `CampusStore` (and Recent places in the User App) is provided once in `main.dart`; screens use `context.watch` to redraw and `context.read` for actions, and routes pass only ids.
 
 - **admin_app / user_app:** Added error screens in the Mint Signal style: "Can't reach campus data" with Try again, "Page not found" for unknown links, and "No longer available" for deleted sections and locations. Pages opened straight from a link now wait for the data instead of showing an error.

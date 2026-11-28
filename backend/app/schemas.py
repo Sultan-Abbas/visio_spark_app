@@ -1,49 +1,88 @@
-from pydantic import BaseModel, ConfigDict
+from typing import Annotated
+
+from pydantic import BaseModel, BeforeValidator, ConfigDict
+
+# The apps model every id as a Dart String, so ids go over the wire as strings.
+# Ids coming in may be "3" or 3; both become an int for the database.
+Id = Annotated[int, BeforeValidator(lambda v: int(v))]
+
+
+class Out(BaseModel):
+    """Reads ORM objects and renders their integer ids as strings."""
+
+    model_config = ConfigDict(from_attributes=True, coerce_numbers_to_str=True)
 
 
 class SectionIn(BaseModel):
     name: str
+    color: str = "#1E88E5"
+    icon: str = "place"
     sort_order: int = 0
 
 
-class SectionOut(SectionIn):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
+class SectionOut(Out):
+    id: str
+    name: str
+    color: str
+    icon: str
+    sort_order: int
 
 
 class LocationIn(BaseModel):
-    section_id: int
+    section_id: Id
+    name: str
+    building: str = ""
+    floor: str = ""
+    room_number: str = ""
+    teacher_name: str = ""
+    description: str = ""
+    lat: float
+    lng: float
+    indoor_steps: list[str] = []
+    linked_node_id: Id | None = None
+
+
+class LocationOut(Out):
+    id: str
+    section_id: str
     name: str
     building: str
     floor: str
-    room_number: str | None = None
-    teacher_name: str | None = None
-    description: str | None = None
-    latitude: float
-    longitude: float
-    indoor_steps: list[str] = []
-
-
-class LocationOut(LocationIn):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-
-
-class RoutePoint(BaseModel):
+    room_number: str
+    teacher_name: str
+    description: str
     lat: float
     lng: float
+    indoor_steps: list[str]
+    linked_node_id: str | None
 
 
-class RouteIn(BaseModel):
-    start_name: str
-    points: list[RoutePoint]
-    source: str  # "gps" or "manual"
+class PathNodeIn(BaseModel):
+    lat: float
+    lng: float
+    label: str = ""
 
 
-class RouteOut(RouteIn):
-    model_config = ConfigDict(from_attributes=True)
+class PathNodeOut(Out):
+    id: str
+    lat: float
+    lng: float
+    label: str
 
-    id: int
-    location_id: int
+
+class PathEdgeIn(BaseModel):
+    from_node_id: Id
+    to_node_id: Id
+
+
+class PathEdgeOut(Out):
+    id: str
+    from_node_id: str
+    to_node_id: str
+
+
+class PathNetworkOut(BaseModel):
+    """Every waypoint and walkway in one call, as `getPathNetwork()` expects."""
+
+    nodes: list[PathNodeOut]
+    edges: list[PathEdgeOut]

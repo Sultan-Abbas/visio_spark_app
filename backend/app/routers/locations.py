@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,14 +9,30 @@ from app.schemas import LocationIn, LocationOut
 router = APIRouter(tags=["locations"])
 
 
+@router.get("/locations", response_model=list[LocationOut])
+async def list_locations(
+    section_id: int | None = Query(default=None),
+    db: AsyncSession = Depends(get_db),
+):
+    """Every location, or just one section's. Matches `getLocations({sectionId})`."""
+    statement = select(Location).order_by(Location.name)
+    if section_id is not None:
+        statement = statement.where(Location.section_id == section_id)
+    result = await db.execute(statement)
+    return result.scalars().all()
+
+
 @router.get("/sections/{section_id}/locations", response_model=list[LocationOut])
 async def list_locations_in_section(section_id: int, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Location).where(Location.section_id == section_id))
+    result = await db.execute(
+        select(Location).where(Location.section_id == section_id).order_by(Location.name)
+    )
     return result.scalars().all()
 
 
 @router.get("/locations/search", response_model=list[LocationOut])
 async def search_locations(q: str, db: AsyncSession = Depends(get_db)):
+    """Server-side search. The apps also search on the phone, so this is a convenience."""
     pattern = f"%{q}%"
     result = await db.execute(
         select(Location).where(

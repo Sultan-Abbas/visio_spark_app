@@ -29,8 +29,8 @@ async def update_section(section_id: int, payload: SectionIn, db: AsyncSession =
     section = await db.get(Section, section_id)
     if section is None:
         raise HTTPException(status_code=404, detail="Section not found")
-    section.name = payload.name
-    section.sort_order = payload.sort_order
+    for field, value in payload.model_dump().items():
+        setattr(section, field, value)
     await db.commit()
     await db.refresh(section)
     return section
@@ -38,6 +38,7 @@ async def update_section(section_id: int, payload: SectionIn, db: AsyncSession =
 
 @router.delete("/sections/{section_id}", status_code=204)
 async def delete_section(section_id: int, db: AsyncSession = Depends(get_db)):
+    """Deletes the section and, through the foreign key, its locations."""
     section = await db.get(Section, section_id)
     if section is None:
         raise HTTPException(status_code=404, detail="Section not found")
