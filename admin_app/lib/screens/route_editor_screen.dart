@@ -458,67 +458,74 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
             ),
           ),
           // Title card, as in the design: route name, progress, REC badge.
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: _FloatingPanel(
-                padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
-                child: Row(
-                  children: [
-                    IconButton(
-                      tooltip: 'Back',
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => Navigator.maybePop(context),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Route to ${location.name}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            headline,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodySmall?.copyWith(
-                              color: AppColors.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (_recording != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.danger,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Text(
-                          'REC',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 12,
-                          ),
-                        ),
-                      )
-                    else if (location.linkedNodeId != null && _draft.isEmpty)
+          // Pinned to the top so the rest of the map still takes taps.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: _FloatingPanel(
+                  padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
+                  child: Row(
+                    children: [
                       IconButton(
-                        tooltip: 'Delete route',
-                        icon: const Icon(Icons.link_off),
-                        onPressed: () => _unlink(location),
+                        tooltip: 'Back',
+                        icon: const Icon(Icons.arrow_back),
+                        onPressed: () => Navigator.maybePop(context),
                       ),
-                  ],
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Route to ${location.name}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              headline,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodySmall?.copyWith(
+                                color: AppColors.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (_recording != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.danger,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text(
+                            'REC',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12,
+                            ),
+                          ),
+                        )
+                      else if (location.linkedNodeId != null && _draft.isEmpty)
+                        IconButton(
+                          tooltip: 'Delete route',
+                          icon: const Icon(Icons.link_off),
+                          onPressed: () => _unlink(location),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

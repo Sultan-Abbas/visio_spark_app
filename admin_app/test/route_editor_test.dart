@@ -78,6 +78,14 @@ class _LiveData implements CampusRepository {
   );
 
   final _extraEdges = <PathEdge>[];
+  int addedNodes = 0;
+  int updatedLocations = 0;
+
+  @override
+  Future<String> addNode(PathNode node) async => 'new${++addedNodes}';
+
+  @override
+  Future<void> updateLocation(Location location) async => updatedLocations++;
 
   @override
   Future<void> addEdge(String fromNodeId, String toNodeId) async =>
@@ -138,5 +146,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(connect, findsNothing);
     expect(find.textContaining('m from the start'), findsOneWidget);
+  });
+
+  testWidgets('tapping the map adds points and Save route stores them', (
+    tester,
+  ) async {
+    CampusMap.loadTiles = false;
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final previous = FlutterError.onError;
+    FlutterError.onError = (d) {
+      if (!d.toString().contains('overflowed')) previous?.call(d);
+    };
+    addTearDown(() => FlutterError.onError = previous);
+
+    final repo = _LiveData();
+    final store = CampusStore(repo);
+    await store.load();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: store),
+          ChangeNotifierProvider(create: (_) => ThemeController()),
+          ChangeNotifierProvider(create: (_) => AuthController.offline()),
+        ],
+        child: const AdminApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.route_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sultan'));
+    await tester.pumpAndSettle();
+
+    // Tap empty map twice, in the open area between the two panels.
+    final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+    await tester.tapAt(Offset(size.width * 0.3, size.height * 0.40));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tapAt(Offset(size.width * 0.6, size.height * 0.45));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('2 waypoints'), findsOneWidget);
+
+    await tester.tap(find.text('Save route'));
+    await tester.pumpAndSettle();
+    expect(repo.addedNodes, 2);
+    expect(repo.updatedLocations, 1);
   });
 }
