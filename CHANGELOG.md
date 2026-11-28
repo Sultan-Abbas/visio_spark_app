@@ -1,0 +1,10 @@
+# Changelog
+
+Each feature gets an entry here when it is committed and pushed. Newest first.
+
+## 2026-11-28
+
+- **Repo:** Added `CLAUDE.md` with the workflow rules, this changelog, and the `backend/` folder (README and `.gitignore`).
+- **admin_app / user_app:** Replaced the default Flutter READMEs and added env and secret files to each `.gitignore`.
+- **Repo:** Added the root `.gitignore`.
+- **admin_app / user_app:** Created the two Flutter projects (Android and iOS).

@@ -1,0 +1,11 @@
+# Dependencies and build output (regenerated on install/build)
+node_modules/
+dist/
+build/
+.temp/
+*.log
+
+# Secrets and local config
+.env
+.env.*
+!.env.example

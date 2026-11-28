@@ -1,17 +1,19 @@
-# campus_navigator_user
+# Campus Navigator: User/Visitor App
 
-Campus Navigator - User/Visitor App
+The Flutter app students and visitors use to find campus locations.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+| Feature | Status |
+|---|---|
+| Browse locations by section | Planned |
+| Search by name | Planned |
+| View location details | Planned |
+| Map-based navigation to a destination | Planned |
 
-A few resources to get you started if this is your first Flutter project:
+## Run
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter pub get
+flutter run
+```
