@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
 import '../models.dart';
+import '../router.dart';
 import '../routing.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'route_editor_screen.dart';
 
 /// Every destination and whether it has a working route.
 class RoutesScreen extends StatelessWidget {
@@ -39,26 +40,14 @@ class RoutesScreen extends StatelessWidget {
               final ready = routeTo(store.network, location).isNotEmpty;
               return Card(
                 child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: sectionColor(section),
-                    foregroundColor: Colors.white,
-                    child: Icon(sectionIcon(section)),
-                  ),
+                  leading: SectionBadge(section: section),
                   title: Text(location.name),
                   subtitle: Text(_status(location)),
                   trailing: Icon(
                     ready ? Icons.check_circle : Icons.add_road,
-                    color: ready ? Colors.green : Colors.orange,
+                    color: ready ? AppColors.primary : AppColors.destination,
                   ),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => RouteEditorScreen(
-                        store: store,
-                        locationId: location.id,
-                      ),
-                    ),
-                  ),
+                  onTap: () => context.push(AppRoutes.routeEditor(location.id)),
                 ),
               );
             },

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
+import '../router.dart';
 import '../search.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/location_tile.dart';
-import 'section_screen.dart';
 
 /// Sections to browse, with a search bar that replaces them with results.
 class HomeScreen extends StatefulWidget {
@@ -48,22 +49,11 @@ class _HomeScreenState extends State<HomeScreen> {
               horizontal: 16,
               vertical: 8,
             ),
-            leading: CircleAvatar(
-              radius: 24,
-              backgroundColor: sectionColor(section),
-              foregroundColor: Colors.white,
-              child: Icon(sectionIcon(section)),
-            ),
+            leading: SectionBadge(section: section, size: 48),
             title: Text(section.name),
             subtitle: Text('$count location${count == 1 ? '' : 's'}'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    SectionScreen(store: _store, sectionId: section.id),
-              ),
-            ),
+            onTap: () => context.push(AppRoutes.section(section.id)),
           ),
         );
       },

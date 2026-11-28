@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
 import '../models.dart';
+import '../router.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'section_dialog.dart';
 
 class SectionsScreen extends StatelessWidget {
-  const SectionsScreen({super.key, required this.store, this.onOpen});
+  const SectionsScreen({super.key, required this.store});
 
   final CampusStore store;
-  final ValueChanged<Section>? onOpen;
 
   Future<void> _create(BuildContext context) async {
     final name = await showSectionDialog(context, existing: store.sections);
@@ -85,14 +86,11 @@ class SectionsScreen extends StatelessWidget {
                 final count = store.locationsIn(section.id).length;
                 return Card(
                   child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: sectionColor(section),
-                      foregroundColor: Colors.white,
-                      child: Icon(sectionIcon(section)),
-                    ),
+                    leading: SectionBadge(section: section),
                     title: Text(section.name),
                     subtitle: Text('$count location${count == 1 ? '' : 's'}'),
-                    onTap: onOpen == null ? null : () => onOpen!(section),
+                    onTap: () =>
+                        context.go(AppRoutes.locations(sectionId: section.id)),
                     trailing: PopupMenuButton<String>(
                       tooltip: 'Section options',
                       onSelected: (value) => value == 'rename'

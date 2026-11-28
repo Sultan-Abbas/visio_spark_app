@@ -217,7 +217,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
                       Polyline(
                         points: line,
                         strokeWidth: 6,
-                        color: Colors.blue,
+                        color: AppColors.primary,
                       ),
                   ],
                 ),
@@ -226,20 +226,22 @@ class _NavigationScreenState extends State<NavigationScreen> {
                     if (!fromGps && startPoint != null)
                       Marker(
                         point: startPoint,
-                        width: 28,
-                        height: 28,
-                        child: const CircleAvatar(
-                          backgroundColor: Colors.green,
-                          child: Icon(
-                            Icons.flag,
-                            size: 16,
+                        width: 20,
+                        height: 20,
+                        child: Container(
+                          decoration: BoxDecoration(
                             color: Colors.white,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.primary,
+                              width: 4,
+                            ),
                           ),
                         ),
                       ),
                     pinMarker(
                       location.position,
-                      sectionColor(section),
+                      AppColors.destination,
                       sectionIcon(section),
                     ),
                     if (position != null)
@@ -249,7 +251,7 @@ class _NavigationScreenState extends State<NavigationScreen> {
                         height: 22,
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.blue.shade700,
+                            color: const Color(0xFF1A73E8),
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white, width: 3),
                           ),
@@ -274,6 +276,8 @@ class _NavigationScreenState extends State<NavigationScreen> {
                       dense: true,
                       leading: CircleAvatar(
                         radius: 13,
+                        backgroundColor: AppColors.mintTint,
+                        foregroundColor: AppColors.primary,
                         child: Text('${i + 1}'),
                       ),
                       title: Text(step),

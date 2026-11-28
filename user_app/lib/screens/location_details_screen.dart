@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 import '../data/campus_store.dart';
+import '../router.dart';
 import '../theme.dart';
 import '../widgets/campus_map.dart';
 import '../widgets/common.dart';
-import 'navigation_screen.dart';
 
 class LocationDetailsScreen extends StatelessWidget {
   const LocationDetailsScreen({
@@ -82,13 +83,7 @@ class LocationDetailsScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: FilledButton.icon(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      NavigationScreen(store: store, locationId: location.id),
-                ),
-              ),
+              onPressed: () => context.push(AppRoutes.navigate(location.id)),
               icon: const Icon(Icons.navigation),
               label: const Text('Start navigation'),
             ),

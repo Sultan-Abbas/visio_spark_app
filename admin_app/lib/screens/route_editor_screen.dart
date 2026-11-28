@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -258,7 +259,7 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
         ],
       ),
     );
-    if (leave == true && mounted) Navigator.pop(context);
+    if (leave == true && mounted) context.pop();
   }
 
   Marker _nodeMarker(PathNode node, String? startId) {
@@ -282,16 +283,16 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
               height: isStart ? 22 : 16,
               decoration: BoxDecoration(
                 color: node.id == _movingId
-                    ? Colors.orange
+                    ? AppColors.destination
                     : isStart
-                    ? Colors.green
-                    : brandColor,
+                    ? Colors.white
+                    : AppColors.primary,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(
+                  color: isStart ? AppColors.primary : Colors.white,
+                  width: isStart ? 4 : 2,
+                ),
               ),
-              child: isStart
-                  ? const Icon(Icons.flag, size: 12, color: Colors.white)
-                  : null,
             ),
           ),
         ),
@@ -391,20 +392,21 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                             network.node(edge.fromNodeId)!.position,
                             network.node(edge.toNodeId)!.position,
                           ],
-                          strokeWidth: 3,
-                          color: Colors.blueGrey,
+                          strokeWidth: 4,
+                          color: AppColors.network,
                         ),
                     if (saved.isNotEmpty && _draft.isEmpty)
                       Polyline(
                         points: saved,
                         strokeWidth: 6,
-                        color: Colors.green,
+                        color: AppColors.primary,
                       ),
                     if (_draft.length > 1)
                       Polyline(
                         points: [for (final p in _draft) p.position],
                         strokeWidth: 5,
-                        color: Colors.deepOrange,
+                        color: AppColors.primary,
+                        pattern: const StrokePattern.dotted(),
                       ),
                   ],
                 ),
@@ -412,7 +414,7 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                   markers: [
                     pinMarker(
                       location.position,
-                      sectionColor(section),
+                      AppColors.destination,
                       sectionIcon(section),
                     ),
                     for (final node in network.nodes)
@@ -425,7 +427,7 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                           height: 12,
                           child: const IgnorePointer(
                             child: CircleAvatar(
-                              backgroundColor: Colors.deepOrange,
+                              backgroundColor: AppColors.primary,
                             ),
                           ),
                         ),
@@ -450,6 +452,13 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: OutlinedButton.icon(
+                      style: _recording == null
+                          ? null
+                          : OutlinedButton.styleFrom(
+                              backgroundColor: AppColors.danger,
+                              foregroundColor: Colors.white,
+                              side: BorderSide.none,
+                            ),
                       onPressed: _starting || _saving || _movingId != null
                           ? null
                           : _toggleRecording,

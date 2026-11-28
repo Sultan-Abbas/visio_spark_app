@@ -1,28 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
-import 'locations_screen.dart';
-import 'routes_screen.dart';
-import 'sections_screen.dart';
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.store});
+/// The tab frame around Sections, Locations and Routes.
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key, required this.store, required this.shell});
 
   final CampusStore store;
-
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  int _tab = 0;
-  String? _sectionId;
+  final StatefulNavigationShell shell;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: widget.store,
+    listenable: store,
     builder: (context, _) {
-      final store = widget.store;
       if (store.loading) {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
@@ -40,43 +31,27 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       }
-      // The filtered section may have been deleted.
-      if (_sectionId != null && store.section(_sectionId!) == null) {
-        _sectionId = null;
-      }
       return Scaffold(
-        body: IndexedStack(
-          index: _tab,
-          children: [
-            SectionsScreen(
-              store: store,
-              onOpen: (section) => setState(() {
-                _sectionId = section.id;
-                _tab = 1;
-              }),
-            ),
-            LocationsScreen(
-              store: store,
-              sectionId: _sectionId,
-              onSectionChanged: (id) => setState(() => _sectionId = id),
-            ),
-            RoutesScreen(store: store),
-          ],
-        ),
+        body: shell,
         bottomNavigationBar: NavigationBar(
-          selectedIndex: _tab,
-          onDestinationSelected: (i) => setState(() => _tab = i),
+          selectedIndex: shell.currentIndex,
+          // Tapping the open tab again returns it to its first page.
+          onDestinationSelected: (i) =>
+              shell.goBranch(i, initialLocation: i == shell.currentIndex),
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.category_outlined),
+              selectedIcon: Icon(Icons.category),
               label: 'Sections',
             ),
             NavigationDestination(
               icon: Icon(Icons.place_outlined),
+              selectedIcon: Icon(Icons.place),
               label: 'Locations',
             ),
             NavigationDestination(
               icon: Icon(Icons.route_outlined),
+              selectedIcon: Icon(Icons.route),
               label: 'Routes',
             ),
           ],

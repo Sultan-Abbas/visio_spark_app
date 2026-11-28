@@ -1,39 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
 import '../models.dart';
+import '../router.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'location_form_screen.dart';
 
 class LocationsScreen extends StatelessWidget {
   const LocationsScreen({
     super.key,
     required this.store,
-    required this.sectionId,
-    required this.onSectionChanged,
+    required this.requestedSectionId,
   });
 
   final CampusStore store;
 
   /// The section being shown, or null for all sections.
-  final String? sectionId;
-  final ValueChanged<String?> onSectionChanged;
+  /// Section from the URL; ignored if it no longer exists.
+  final String? requestedSectionId;
+
+  String? get sectionId => store.section(requestedSectionId ?? '') == null
+      ? null
+      : requestedSectionId;
 
   void _openForm(BuildContext context, {Location? location}) {
     if (store.sections.isEmpty) {
       showMessage(context, 'Create a section first.');
       return;
     }
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => LocationFormScreen(
-          store: store,
-          location: location,
-          sectionId: sectionId,
-        ),
-      ),
+    context.push(
+      location == null
+          ? AppRoutes.newLocation(sectionId: sectionId)
+          : AppRoutes.editLocation(location.id),
     );
   }
 
@@ -78,7 +77,7 @@ class LocationsScreen extends StatelessWidget {
                 for (final s in store.sections)
                   DropdownMenuItem(value: s.id, child: Text(s.name)),
               ],
-              onChanged: onSectionChanged,
+              onChanged: (id) => context.go(AppRoutes.locations(sectionId: id)),
             ),
           ),
           Expanded(
@@ -97,11 +96,7 @@ class LocationsScreen extends StatelessWidget {
                       final section = store.section(location.sectionId);
                       return Card(
                         child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: sectionColor(section),
-                            foregroundColor: Colors.white,
-                            child: Icon(sectionIcon(section)),
-                          ),
+                          leading: SectionBadge(section: section),
                           title: Text(location.name),
                           subtitle: Text(
                             [

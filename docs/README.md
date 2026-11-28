@@ -11,6 +11,10 @@ Documentation for the Campus Navigator apps (VisioSpark 2026). The campus is **C
 | [navigation.md](navigation.md) | How we guide users to a room: map route outdoors, text steps indoors |
 | [google-maps-setup.md](google-maps-setup.md) | Not used (the apps use OpenStreetMap); kept in case the team switches |
 
+## Design
+
+Both apps follow the "Mint Signal" boards in [`/theme`](../theme). Colours and component styles live in each app's `lib/theme.dart`; keep the two copies identical.
+
 ## Core flow (from the brief)
 
 Admin creates a section → adds a location and route → user opens that section → selects the location → views details → starts navigation.

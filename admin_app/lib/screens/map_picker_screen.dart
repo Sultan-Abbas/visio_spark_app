@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -55,7 +56,9 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
             layers: [
               if (_picked != null)
                 MarkerLayer(
-                  markers: [pinMarker(_picked!, brandColor, Icons.place)],
+                  markers: [
+                    pinMarker(_picked!, AppColors.destination, Icons.place),
+                  ],
                 ),
             ],
           ),
@@ -78,7 +81,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                   child: FilledButton.icon(
                     onPressed: _picked == null
                         ? null
-                        : () => Navigator.pop(context, _picked),
+                        : () => context.pop(_picked),
                     icon: const Icon(Icons.check),
                     label: const Text('Use point'),
                   ),

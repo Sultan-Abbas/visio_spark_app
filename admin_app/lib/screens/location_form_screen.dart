@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../coordinates.dart';
 import '../data/campus_store.dart';
 import '../models.dart';
+import '../router.dart';
 import '../widgets/common.dart';
-import 'map_picker_screen.dart';
 
 /// Adds a location, or edits [location] when given.
 class LocationFormScreen extends StatefulWidget {
@@ -62,12 +63,9 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
   }
 
   Future<void> _pickOnMap() async {
-    final picked = await Navigator.push<LatLng>(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            MapPickerScreen(initial: parseCoordinates(_coordinates.text)),
-      ),
+    final picked = await context.push<LatLng>(
+      AppRoutes.pickOnMap,
+      extra: parseCoordinates(_coordinates.text),
     );
     if (picked != null) _coordinates.text = formatCoordinates(picked);
   }
@@ -102,7 +100,7 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
     if (!mounted) return;
     showMessage(context, error ?? '"${location.name}" saved');
     if (error == null) {
-      Navigator.pop(context);
+      context.pop();
     } else {
       setState(() => _saving = false);
     }

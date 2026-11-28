@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/campus_store.dart';
 import '../models.dart';
-import '../screens/location_details_screen.dart';
+import '../router.dart';
 import '../theme.dart';
 
 /// A location in a list; opens its details.
@@ -17,11 +18,7 @@ class LocationTile extends StatelessWidget {
     final section = store.section(location.sectionId);
     return Card(
       child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: sectionColor(section),
-          foregroundColor: Colors.white,
-          child: Icon(sectionIcon(section)),
-        ),
+        leading: SectionBadge(section: section),
         title: Text(location.name),
         subtitle: Text(
           [
@@ -33,13 +30,7 @@ class LocationTile extends StatelessWidget {
           ].where((s) => s.isNotEmpty).join(' · '),
         ),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) =>
-                LocationDetailsScreen(store: store, locationId: location.id),
-          ),
-        ),
+        onTap: () => context.push(AppRoutes.location(location.id)),
       ),
     );
   }
