@@ -50,3 +50,6 @@ app.*.map.json
 # Secrets and local config
 .env
 .env.*
+
+# Kotlin compiler cache
+/android/.kotlin/

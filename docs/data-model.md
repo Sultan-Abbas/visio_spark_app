@@ -16,13 +16,11 @@ The path nodes and edges form one **campus path network**. The admin draws it on
 ## How a route is made
 
 1. Find the path node nearest the start (the user's GPS position, or Main Gate).
-2. Find the path node nearest the destination location.
+2. Take the destination location's `linked_node_id`: the waypoint where the admin ended its route.
 3. The User App computes the shortest chain of edges between them, on the phone.
 4. It draws start → nodes → destination, then shows the location's `indoor_steps`.
 
-No route is stored per location, so a new location needs only a pin. It routes automatically.
-
-Each location also keeps `linked_node_id`: the waypoint where its route ends. The User App routes from the start to that waypoint, then to the location pin.
+No full path is stored per location, only the linked waypoint. A location with no `linked_node_id` has no route yet.
 
 ## Location fields
 
