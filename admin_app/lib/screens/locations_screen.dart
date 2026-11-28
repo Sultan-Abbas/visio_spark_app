@@ -39,7 +39,7 @@ class LocationsScreen extends StatelessWidget {
     final confirmed = await confirmDelete(
       context,
       title: 'Delete "${location.name}"?',
-      message: 'This cannot be undone.',
+      message: 'Its details and route link will be removed.',
     );
     if (!confirmed) return;
     final error = await store.run((repo) => repo.deleteLocation(location.id));
@@ -54,7 +54,10 @@ class LocationsScreen extends StatelessWidget {
         ? store.locations
         : store.locationsIn(sectionId);
     return Scaffold(
-      appBar: AppBar(title: const Text('Locations')),
+      appBar: AppBar(
+        title: const Text('Locations'),
+        actions: const [AdminAvatar()],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add-location',
         onPressed: () => _openForm(context),

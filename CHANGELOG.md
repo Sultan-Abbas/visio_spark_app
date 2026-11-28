@@ -4,6 +4,9 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **admin_app:** Matched the Mint Signal admin board. New **Dashboard** tab (section and location totals, routes-recorded progress, Quick actions: + Section, + Location, Record route, and Needs attention with a Fix link for locations without a route). Section rows with a Rename link and delete button; a redesigned delete dialog (Cancel and red Delete side by side, "This cannot be undone"); an inline map in the location form (tap to drop the pin, Full screen option, Save location fixed at the bottom); and a full-screen route editor with a floating "Route to ..." card, a REC badge, and Stop GPS recording / Add waypoint / Save route buttons. "Add waypoint" adds the phone's current position once.
+- **user_app:** Restyled Location details: map header, teal section, building and floor label, fact tiles and the indoor steps.
+
 - **backend:** Deployed on Fly.io at `https://visio-spark-app.fly.dev`. Fixed the Fly secrets, which had been entered with a misspelled name (`Db_Passsword`), so the app crashed on start; they are now `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`.
 - **admin_app / user_app:** Turned off Kotlin incremental compilation (`kotlin.incremental=false` in `android/gradle.properties`); with the project on D: and the pub cache on C:, Android builds failed with "Could not close incremental caches". Release APKs now build against the Fly backend.
 

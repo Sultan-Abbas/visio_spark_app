@@ -2,16 +2,21 @@ import 'package:campus_navigator_admin/coordinates.dart';
 import 'package:campus_navigator_admin/data/campus_store.dart';
 import 'package:campus_navigator_admin/data/sample_repository.dart';
 import 'package:campus_navigator_admin/main.dart';
+import 'package:campus_navigator_admin/widgets/campus_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 Future<CampusStore> pumpApp(WidgetTester tester) async {
+  CampusMap.loadTiles = false;
   final store = CampusStore(SampleRepository());
   await store.load();
   await tester.pumpWidget(
     ChangeNotifierProvider.value(value: store, child: const AdminApp()),
   );
+  await tester.pumpAndSettle();
+  // The app opens on the Dashboard; most tests start from Sections.
+  await tester.tap(find.byIcon(Icons.category_outlined));
   await tester.pumpAndSettle();
   return store;
 }
@@ -34,11 +39,12 @@ void main() {
   ) async {
     final store = await pumpApp(tester);
 
-    await tester.tap(find.byTooltip('Section options').first);
+    await tester.tap(find.byTooltip('Delete section').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
-    expect(find.text('Its 2 locations will also be deleted.'), findsOneWidget);
+    expect(
+      find.textContaining('Its 2 locations and routes will be removed.'),
+      findsOneWidget,
+    );
     expect(store.sections, hasLength(3));
 
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
@@ -67,6 +73,24 @@ void main() {
 
     expect(store.locationsIn('labs'), hasLength(3));
     expect(find.text('Network Lab'), findsOneWidget);
+  });
+
+  testWidgets('dashboard shows totals and locations needing a route', (
+    tester,
+  ) async {
+    CampusMap.loadTiles = false;
+    final store = CampusStore(SampleRepository());
+    await store.load();
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(value: store, child: const AdminApp()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.text('${store.sections.length}'), findsOneWidget);
+    expect(find.text('Routes recorded'), findsOneWidget);
+    expect(find.text('+ Section'), findsOneWidget);
+    expect(find.text('Record route'), findsOneWidget);
   });
 
   test('parses Google Maps coordinates and rejects bad input', () {

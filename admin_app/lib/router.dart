@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import 'data/campus_store.dart';
+import 'screens/dashboard_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/location_form_screen.dart';
 import 'screens/locations_screen.dart';
@@ -15,6 +16,7 @@ import 'widgets/error_view.dart';
 
 /// App paths, so screens never build path strings by hand.
 abstract final class AppRoutes {
+  static const home = '/home';
   static const sections = '/sections';
   static const routes = '/routes';
   static const pickOnMap = '/pick-on-map';
@@ -36,12 +38,20 @@ abstract final class AppRoutes {
 
 /// Screens read [CampusStore] from Provider, so routes pass only ids.
 GoRouter buildRouter() => GoRouter(
-  initialLocation: AppRoutes.sections,
+  initialLocation: AppRoutes.home,
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) =>
           DoubleBackToExit(child: HomeScreen(shell: shell)),
       branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.home,
+              builder: (_, _) => const DashboardScreen(),
+            ),
+          ],
+        ),
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -101,7 +111,7 @@ GoRouter buildRouter() => GoRouter(
   ],
   errorBuilder: (context, state) => ErrorScreen(
     kind: ErrorKind.notFound,
-    actionLabel: 'Back to sections',
-    onAction: () => context.go(AppRoutes.sections),
+    actionLabel: 'Back to dashboard',
+    onAction: () => context.go(AppRoutes.home),
   ),
 );

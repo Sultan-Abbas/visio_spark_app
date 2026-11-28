@@ -33,50 +33,116 @@ class LocationDetailsScreen extends StatelessWidget {
         (_) => context.read<RecentPlaces>().add(location.id),
       );
       final section = store.section(location.sectionId);
-      final details = [
-        (Icons.category_outlined, 'Section', section?.name ?? ''),
-        (Icons.apartment, 'Building', location.building),
-        (Icons.layers_outlined, 'Floor', location.floor),
-        (Icons.meeting_room_outlined, 'Room', location.roomNumber),
-        (Icons.person_outline, 'Teacher', location.teacherName),
-        (Icons.info_outline, 'Description', location.description),
-      ];
+      final text = Theme.of(context).textTheme;
+      final label = [
+        section?.name ?? '',
+        location.building,
+        location.floor,
+      ].where((v) => v.isNotEmpty).join(' · ').toUpperCase();
+      final facts = [
+        (Icons.apartment_rounded, 'Building', location.building),
+        (Icons.layers_rounded, 'Floor', location.floor),
+        (Icons.meeting_room_rounded, 'Room', location.roomNumber),
+        (Icons.person_rounded, 'Teacher', location.teacherName),
+      ].where((f) => f.$3.isNotEmpty).toList();
       return Scaffold(
-        appBar: AppBar(title: Text(location.name)),
-        body: ListView(
-          children: [
-            SizedBox(
-              height: 200,
-              child: CampusMap(
-                key: ValueKey(location.position),
-                center: location.position,
-                layers: [
-                  MarkerLayer(
-                    markers: [
-                      pinMarker(
-                        location.position,
-                        sectionColor(section),
-                        sectionIcon(section),
+        body: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              expandedHeight: 240,
+              backgroundColor: AppColors.background,
+              flexibleSpace: FlexibleSpaceBar(
+                background: CampusMap(
+                  key: ValueKey(location.position),
+                  center: location.position,
+                  layers: [
+                    MarkerLayer(
+                      markers: [
+                        pinMarker(
+                          location.position,
+                          AppColors.destination,
+                          sectionIcon(section),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                ),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (label.isNotEmpty)
+                      Text(
+                        label,
+                        style: text.labelSmall?.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    const SizedBox(height: 4),
+                    Text(
+                      location.name,
+                      style: text.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    if (location.description.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          location.description,
+                          style: text.bodyMedium?.copyWith(
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ),
+                    if (facts.isNotEmpty) ...[
+                      const SizedBox(height: 18),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          for (final (icon, name, value) in facts)
+                            _Fact(icon: icon, label: name, value: value),
+                        ],
                       ),
                     ],
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(
-                location.name,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-            ),
-            for (final (icon, label, value) in details)
-              if (value.isNotEmpty)
-                ListTile(
-                  leading: Icon(icon),
-                  title: Text(value),
-                  subtitle: Text(label),
+                    if (location.indoorSteps.isNotEmpty) ...[
+                      const SizedBox(height: 22),
+                      Text(
+                        'Inside the building',
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      for (final (i, step) in location.indoorSteps.indexed)
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: CircleAvatar(
+                            radius: 13,
+                            backgroundColor: AppColors.mintTint,
+                            foregroundColor: AppColors.primary,
+                            child: Text('${i + 1}'),
+                          ),
+                          title: Text(step),
+                        ),
+                    ],
+                  ],
                 ),
+              ),
+            ),
           ],
         ),
         bottomNavigationBar: SafeArea(
@@ -92,4 +158,46 @@ class LocationDetailsScreen extends StatelessWidget {
       );
     },
   );
+}
+
+/// One fact about the place, such as its floor, in a tinted tile.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.label, required this.value});
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 140),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.mintTint,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 20, color: AppColors.primary),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: text.labelSmall?.copyWith(color: AppColors.muted),
+              ),
+              Text(
+                value,
+                style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

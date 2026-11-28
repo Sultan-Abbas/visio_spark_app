@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
@@ -7,6 +8,8 @@ import '../coordinates.dart';
 import '../data/campus_store.dart';
 import '../models.dart';
 import '../router.dart';
+import '../theme.dart';
+import '../widgets/campus_map.dart';
 import '../widgets/common.dart';
 
 /// Adds a location, or edits the one with [locationId] when given.
@@ -41,6 +44,7 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
   );
   late final _steps = TextEditingController(text: _old?.indoorSteps.join('\n'));
   bool _saving = false;
+  final _map = MapController();
 
   @override
   void dispose() {
@@ -64,7 +68,9 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
       AppRoutes.pickOnMap,
       extra: parseCoordinates(_coordinates.text),
     );
-    if (picked != null) _coordinates.text = formatCoordinates(picked);
+    if (picked == null) return;
+    setState(() => _coordinates.text = formatCoordinates(picked));
+    _map.move(picked, _map.camera.zoom);
   }
 
   Future<void> _save() async {
@@ -128,10 +134,71 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
     ),
   );
 
+  /// Small map: tap to drop or move the pin; opens full screen on request.
+  Widget _mapPreview() {
+    final pin = parseCoordinates(_coordinates.text);
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: SizedBox(
+              height: 190,
+              child: CampusMap(
+                controller: _map,
+                center: pin ?? campusCenter,
+                onTap: (point) => setState(
+                  () => _coordinates.text = formatCoordinates(point),
+                ),
+                layers: [
+                  if (pin != null)
+                    MarkerLayer(
+                      markers: [
+                        pinMarker(pin, AppColors.destination, Icons.place),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  pin == null
+                      ? 'Tap the map to drop the pin'
+                      : '${formatCoordinates(pin)} · Tap map to move pin',
+                  style: text.bodySmall?.copyWith(color: AppColors.muted),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _pickOnMap,
+                icon: const Icon(Icons.open_in_full, size: 18),
+                label: const Text('Full screen'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(_old == null ? 'Add location' : 'Edit location'),
+    ),
+    bottomNavigationBar: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: FilledButton(
+          onPressed: _saving ? null : _save,
+          child: Text(_saving ? 'Saving…' : 'Save location'),
+        ),
+      ),
     ),
     body: Form(
       key: _form,
@@ -168,27 +235,27 @@ class _LocationFormScreenState extends State<LocationFormScreen> {
             ),
             _field(_description, 'Description', lines: 2),
             _field(_teacher, 'Teacher name (for offices)'),
-            _field(
-              _coordinates,
-              'Coordinates *',
-              hint: '33.744049, 72.786442',
-              validator: (v) => parseCoordinates(v ?? '') == null
-                  ? 'Paste "latitude, longitude" or pick on the map'
-                  : null,
-            ),
+            _mapPreview(),
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: OutlinedButton.icon(
-                onPressed: _pickOnMap,
-                icon: const Icon(Icons.map_outlined),
-                label: const Text('Pick on map'),
+              child: TextFormField(
+                controller: _coordinates,
+                decoration: const InputDecoration(
+                  labelText: 'Coordinates *',
+                  hintText: '33.744049, 72.786442',
+                  helperText: 'Or paste "latitude, longitude" from Google Maps',
+                ),
+                validator: (v) => parseCoordinates(v ?? '') == null
+                    ? 'Tap the map, or paste "latitude, longitude"'
+                    : null,
+                onChanged: (v) {
+                  final point = parseCoordinates(v);
+                  setState(() {});
+                  if (point != null) _map.move(point, _map.camera.zoom);
+                },
               ),
             ),
             _field(_steps, 'Indoor steps (one per line)', lines: 3),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: const Text('Save location'),
-            ),
           ],
         ),
       ),

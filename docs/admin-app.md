@@ -12,6 +12,7 @@ Admins use this app to set up the sections, locations and routes that the User A
 
 | # | Screen | What it does |
 |---|---|---|
+| 0 | Dashboard (Home tab) | Totals, routes-recorded progress, Quick actions (+ Section, + Location, Record route) and Needs attention: locations without a working route, each with **Fix**. |
 | 1 | Sections | Lists all sections. Create or rename a section in a dialog; delete it after a confirmation. |
 | 2 | Section's locations | Lists the locations in one section. Add, edit or delete them (delete asks for confirmation). Shows a message when the section is empty. |
 | 3 | Location form | Name, section, building or floor, room number or description, coordinates, and indoor steps. |
@@ -25,7 +26,7 @@ Admins use this app to set up the sections, locations and routes that the User A
 Sections ──► Section's locations ──► Location form ──► Map picker
 Routes   ──► Route editor
 
-Bottom tabs: Sections, Locations, Routes
+Bottom tabs: Home (Dashboard), Sections, Locations, Routes
 ```
 
 ## UX rules (from the brief)

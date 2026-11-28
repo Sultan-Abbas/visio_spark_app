@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
+
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.icon, required this.message});
 
@@ -26,6 +28,8 @@ class EmptyState extends StatelessWidget {
   );
 }
 
+/// Asks before deleting, in the design's style: a centred title, the
+/// consequence, then Cancel and a red Delete side by side.
 Future<bool> confirmDelete(
   BuildContext context, {
   required String title,
@@ -33,25 +37,73 @@ Future<bool> confirmDelete(
 }) async {
   final result = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.error,
+    builder: (context) {
+      final text = Theme.of(context).textTheme;
+      return Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '$message\nThis cannot be undone.',
+                textAlign: TextAlign.center,
+                style: text.bodyMedium?.copyWith(color: AppColors.muted),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.ink,
+                      ),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.danger,
+                      ),
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Delete'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Delete'),
         ),
-      ],
-    ),
+      );
+    },
   );
   return result ?? false;
+}
+
+/// The "AD" badge shown at the right of every admin page header.
+class AdminAvatar extends StatelessWidget {
+  const AdminAvatar({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.only(right: 16),
+    child: CircleAvatar(
+      radius: 20,
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
+      child: Text('AD', style: TextStyle(fontWeight: FontWeight.w800)),
+    ),
+  );
 }
 
 void showMessage(

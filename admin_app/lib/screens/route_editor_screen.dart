@@ -110,7 +110,21 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
 
   void _onGps(Position fix) {
     if (!mounted || fix.accuracy > _maxErrorMetres) return;
-    final at = LatLng(fix.latitude, fix.longitude);
+    _addGpsPoint(LatLng(fix.latitude, fix.longitude));
+  }
+
+  /// Adds the phone's current position once, as the design's "Add waypoint".
+  Future<void> _addCurrentPosition() async {
+    try {
+      final at = await currentPosition();
+      if (mounted) _addGpsPoint(at);
+    } on GpsException catch (e) {
+      if (mounted) showMessage(context, e.message);
+    }
+  }
+
+  /// Adds a GPS point, reusing a waypoint within a few metres of it.
+  void _addGpsPoint(LatLng at) {
     PathNode? near;
     var best = _snapMetres;
     for (final node in _store.network.nodes) {
@@ -342,40 +356,18 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
         ? 'Route is not connected to the start.'
         : 'No route yet.';
 
+    final drawn = [for (final p in _draft) p.position];
+    final headline = _draft.isNotEmpty
+        ? '${_draft.length} waypoint${_draft.length == 1 ? '' : 's'} · '
+              '${routeLength(drawn).round()} m'
+        : status;
+    final text = Theme.of(context).textTheme;
+    final busy = _saving || _movingId != null;
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Route to ${location.name}'),
-        actions: [
-          if (location.linkedNodeId != null && _draft.isEmpty)
-            IconButton(
-              tooltip: 'Delete route',
-              icon: const Icon(Icons.link_off),
-              onPressed: () => _unlink(location),
-            ),
-        ],
-      ),
-      body: Column(
+      body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-            child: Column(
-              children: [
-                Text(
-                  status,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Tap the map or a dot to add points. End near the pin. '
-                  'Hold a dot to edit it.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          Expanded(
+          Positioned.fill(
             child: CampusMap(
               controller: _map,
               center: location.position,
@@ -402,7 +394,7 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                       ),
                     if (_draft.length > 1)
                       Polyline(
-                        points: [for (final p in _draft) p.position],
+                        points: drawn,
                         strokeWidth: 5,
                         color: AppColors.primary,
                         pattern: const StrokePattern.dotted(),
@@ -435,51 +427,148 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
               ],
             ),
           ),
+          // Title card, as in the design: route name, progress, REC badge.
           SafeArea(
-            top: false,
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  IconButton.outlined(
-                    tooltip: 'Undo last point',
-                    icon: const Icon(Icons.undo),
-                    onPressed: _draft.isEmpty || _saving
-                        ? null
-                        : () => setState(_draft.removeLast),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: _recording == null
-                          ? null
-                          : OutlinedButton.styleFrom(
-                              backgroundColor: AppColors.danger,
-                              foregroundColor: Colors.white,
-                              side: BorderSide.none,
+              child: _FloatingPanel(
+                padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Back',
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: () => Navigator.maybePop(context),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Route to ${location.name}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
                             ),
-                      onPressed: _starting || _saving || _movingId != null
-                          ? null
-                          : _toggleRecording,
-                      icon: Icon(
-                        _recording == null
-                            ? Icons.fiber_manual_record
-                            : Icons.stop,
+                          ),
+                          Text(
+                            headline,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall?.copyWith(
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
                       ),
-                      label: Text(_recording == null ? 'Record GPS' : 'Stop'),
                     ),
+                    if (_recording != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.danger,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'REC',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                          ),
+                        ),
+                      )
+                    else if (location.linkedNodeId != null && _draft.isEmpty)
+                      IconButton(
+                        tooltip: 'Delete route',
+                        icon: const Icon(Icons.link_off),
+                        onPressed: () => _unlink(location),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Controls, as in the design: record, add waypoint, save.
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: _FloatingPanel(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Tap the map or a dot to add points; end near the '
+                        'orange pin. Hold a dot to edit it.',
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall?.copyWith(color: AppColors.muted),
+                      ),
+                      const SizedBox(height: 10),
+                      _recording == null
+                          ? OutlinedButton.icon(
+                              onPressed: _starting || busy
+                                  ? null
+                                  : _toggleRecording,
+                              icon: const Icon(Icons.fiber_manual_record),
+                              label: const Text('Record GPS'),
+                            )
+                          : FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.danger,
+                              ),
+                              onPressed: _toggleRecording,
+                              icon: const Icon(Icons.stop),
+                              label: const Text('Stop GPS recording'),
+                            ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          IconButton.outlined(
+                            tooltip: 'Undo last point',
+                            icon: const Icon(Icons.undo),
+                            onPressed: _draft.isEmpty || _saving
+                                ? null
+                                : () => setState(_draft.removeLast),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: FilledButton(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.highlight,
+                                foregroundColor: AppColors.ink,
+                              ),
+                              onPressed: busy ? null : _addCurrentPosition,
+                              child: const Text(
+                                'Add waypoint',
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: _draft.isEmpty || _saving
+                                  ? null
+                                  : () => _save(location),
+                              child: Text(
+                                _saving ? 'Saving…' : 'Save route',
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _draft.isEmpty || _saving
-                          ? null
-                          : () => _save(location),
-                      icon: const Icon(Icons.save),
-                      label: const Text('Save'),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -487,6 +576,23 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
       ),
     );
   }
+}
+
+/// A white rounded card floating over the map.
+class _FloatingPanel extends StatelessWidget {
+  const _FloatingPanel({required this.child, required this.padding});
+
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.surface,
+    elevation: 4,
+    shadowColor: const Color(0x33000000),
+    borderRadius: BorderRadius.circular(18),
+    child: Padding(padding: padding, child: child),
+  );
 }
 
 class _LabelDialog extends StatefulWidget {

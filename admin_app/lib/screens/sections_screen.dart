@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../data/campus_store.dart';
 import '../models.dart';
@@ -9,30 +9,29 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import 'section_dialog.dart';
 
+/// Asks for a name and creates a section. Used here and on the Dashboard.
+Future<void> createSection(BuildContext context) async {
+  final store = context.read<CampusStore>();
+  final name = await showSectionDialog(context, existing: store.sections);
+  if (name == null) return;
+  final order = store.sections.isEmpty ? 1 : store.sections.last.sortOrder + 1;
+  final style = sectionStyle(name, order);
+  final error = await store.run(
+    (repo) => repo.addSection(
+      Section(
+        id: '',
+        name: name,
+        color: style.color,
+        icon: style.icon,
+        sortOrder: order,
+      ),
+    ),
+  );
+  if (context.mounted) showMessage(context, error ?? '"$name" created');
+}
+
 class SectionsScreen extends StatelessWidget {
   const SectionsScreen({super.key});
-
-  Future<void> _create(BuildContext context) async {
-    final store = context.read<CampusStore>();
-    final name = await showSectionDialog(context, existing: store.sections);
-    if (name == null) return;
-    final order = store.sections.isEmpty
-        ? 1
-        : store.sections.last.sortOrder + 1;
-    final style = sectionStyle(name, order);
-    final error = await store.run(
-      (repo) => repo.addSection(
-        Section(
-          id: '',
-          name: name,
-          color: style.color,
-          icon: style.icon,
-          sortOrder: order,
-        ),
-      ),
-    );
-    if (context.mounted) showMessage(context, error ?? '"$name" created');
-  }
 
   Future<void> _rename(BuildContext context, Section section) async {
     final store = context.read<CampusStore>();
@@ -56,8 +55,8 @@ class SectionsScreen extends StatelessWidget {
       title: 'Delete "${section.name}"?',
       message: switch (count) {
         0 => 'This section has no locations.',
-        1 => 'Its 1 location will also be deleted.',
-        _ => 'Its $count locations will also be deleted.',
+        1 => 'Its location and route will be removed.',
+        _ => 'Its $count locations and routes will be removed.',
       },
     );
     if (!confirmed) return;
@@ -68,11 +67,15 @@ class SectionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<CampusStore>();
+    final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Sections')),
+      appBar: AppBar(
+        title: const Text('Sections'),
+        actions: const [AdminAvatar()],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'add-section',
-        onPressed: () => _create(context),
+        onPressed: () => createSection(context),
         icon: const Icon(Icons.add),
         label: const Text('Section'),
       ),
@@ -82,27 +85,53 @@ class SectionsScreen extends StatelessWidget {
               message: 'No sections yet. Create your first section.',
             )
           : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
               itemCount: store.sections.length,
               itemBuilder: (context, i) {
                 final section = store.sections[i];
                 final count = store.locationsIn(section.id).length;
                 return Card(
-                  child: ListTile(
-                    leading: SectionBadge(section: section),
-                    title: Text(section.name),
-                    subtitle: Text('$count location${count == 1 ? '' : 's'}'),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
                     onTap: () =>
                         context.go(AppRoutes.locations(sectionId: section.id)),
-                    trailing: PopupMenuButton<String>(
-                      tooltip: 'Section options',
-                      onSelected: (value) => value == 'rename'
-                          ? _rename(context, section)
-                          : _delete(context, section),
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'rename', child: Text('Rename')),
-                        PopupMenuItem(value: 'delete', child: Text('Delete')),
-                      ],
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+                      child: Row(
+                        children: [
+                          SectionBadge(section: section, size: 42),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  section.name,
+                                  style: text.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  '$count location${count == 1 ? '' : 's'}',
+                                  style: text.bodySmall?.copyWith(
+                                    color: AppColors.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => _rename(context, section),
+                            child: const Text('Rename'),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete section',
+                            icon: const Icon(Icons.delete_outline),
+                            color: AppColors.muted,
+                            onPressed: () => _delete(context, section),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );

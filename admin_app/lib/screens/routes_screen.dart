@@ -26,7 +26,10 @@ class RoutesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = context.watch<CampusStore>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Routes')),
+      appBar: AppBar(
+        title: const Text('Routes'),
+        actions: const [AdminAvatar()],
+      ),
       body: store.locations.isEmpty
           ? const EmptyState(
               icon: Icons.route_outlined,

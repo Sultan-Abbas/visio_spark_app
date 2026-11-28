@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../data/campus_store.dart';
 import '../widgets/error_view.dart';
 
-/// The tab frame around Sections, Locations and Routes.
+/// The tab frame around Home, Sections, Locations and Routes.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.shell});
 
@@ -24,6 +24,11 @@ class HomeScreen extends StatelessWidget {
           onDestinationSelected: (i) =>
               shell.goBranch(i, initialLocation: i == shell.currentIndex),
           destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.space_dashboard_outlined),
+              selectedIcon: Icon(Icons.space_dashboard),
+              label: 'Home',
+            ),
             NavigationDestination(
               icon: Icon(Icons.category_outlined),
               selectedIcon: Icon(Icons.category),
