@@ -20,6 +20,22 @@ CampusRepository _repository() =>
     _useSampleData ? SampleRepository() : ApiRepository();
 
 void main() {
+  // A crashed screen is blank in release builds; show what went wrong instead.
+  ErrorWidget.builder = (details) => Material(
+    color: const Color(0xFFFFF1EE),
+    child: Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          'Something went wrong on this screen.'
+          '\n\n'
+          '${details.exceptionAsString()}',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Color(0xFFB42318), fontSize: 14),
+        ),
+      ),
+    ),
+  );
   runApp(
     MultiProvider(
       providers: [

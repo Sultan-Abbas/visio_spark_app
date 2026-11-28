@@ -77,3 +77,59 @@ List<LatLng> routeTo(PathNetwork network, Location location) {
   if (path.isEmpty) return const [];
   return [for (final n in path) n.position, location.position];
 }
+
+/// Every waypoint id reachable from [fromId] along walkways.
+Set<String> connectedTo(PathNetwork network, String fromId) {
+  final neighbours = <String, List<String>>{};
+  for (final e in network.edges) {
+    neighbours.putIfAbsent(e.fromNodeId, () => []).add(e.toNodeId);
+    neighbours.putIfAbsent(e.toNodeId, () => []).add(e.fromNodeId);
+  }
+  final seen = {fromId};
+  final todo = [fromId];
+  while (todo.isNotEmpty) {
+    for (final next in neighbours[todo.removeLast()] ?? const <String>[]) {
+      if (seen.add(next)) todo.add(next);
+    }
+  }
+  return seen;
+}
+
+/// The shortest walkway that would join the waypoints around [nodeId] to the
+/// start waypoint's network, or null if they are already joined.
+({String from, String to, double metres})? bridgeToStart(
+  PathNetwork network,
+  String nodeId,
+) {
+  final start = startNode(network);
+  if (start == null || network.node(nodeId) == null) return null;
+  final main = connectedTo(network, start.id);
+  if (main.contains(nodeId)) return null;
+  final island = connectedTo(network, nodeId);
+  ({String from, String to, double metres})? best;
+  for (final a in island) {
+    final pa = network.node(a);
+    if (pa == null) continue;
+    for (final b in main) {
+      final pb = network.node(b);
+      if (pb == null) continue;
+      final d = metresBetween(pa.position, pb.position);
+      if (best == null || d < best.metres) best = (from: a, to: b, metres: d);
+    }
+  }
+  return best;
+}
+
+/// The waypoint closest to [point] within [maxMetres], or null.
+PathNode? nearestNode(PathNetwork network, LatLng point, double maxMetres) {
+  PathNode? best;
+  var bestD = maxMetres;
+  for (final n in network.nodes) {
+    final d = metresBetween(n.position, point);
+    if (d <= bestD) {
+      bestD = d;
+      best = n;
+    }
+  }
+  return best;
+}

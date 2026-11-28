@@ -24,6 +24,9 @@ typedef _Point = ({String? nodeId, LatLng position});
 /// GPS points this close to an existing waypoint reuse it.
 const _snapMetres = 5.0;
 
+/// A new route starting this close to a waypoint is joined to it.
+const _autoJoinMetres = 30.0;
+
 /// GPS fixes less accurate than this are skipped while recording.
 const _maxErrorMetres = 25.0;
 
@@ -152,8 +155,13 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
     });
     final points = List.of(_draft);
     final firstEver = _store.network.nodes.isEmpty;
+    // A route that starts on empty map is joined to a waypoint close by, so
+    // it connects to the rest of the campus network.
+    final join = points.first.nodeId == null
+        ? nearestNode(_store.network, points.first.position, _autoJoinMetres)
+        : null;
     final error = await _store.run((CampusRepository repo) async {
-      String? previous;
+      String? previous = join?.id;
       for (var i = 0; i < points.length; i++) {
         final id =
             points[i].nodeId ??
@@ -184,6 +192,22 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
               ? 'Route saved and linked to ${location.name}'
               : 'Saved, but not connected to the start. Begin the route on '
                     'an existing waypoint.'),
+    );
+  }
+
+  /// Adds the shortest walkway joining this route to the Main Gate network.
+  Future<void> _connect(
+    ({String from, String to, double metres}) bridge,
+  ) async {
+    setState(() => _saving = true);
+    final error = await _store.run(
+      (repo) => repo.addEdge(bridge.from, bridge.to),
+    );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    showMessage(
+      context,
+      error ?? 'Connected. The route now reaches the start.',
     );
   }
 
@@ -343,6 +367,9 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
     final saved = routeTo(network, location);
     final section = _store.section(location.sectionId);
 
+    final bridge = _draft.isEmpty && location.linkedNodeId != null
+        ? bridgeToStart(network, location.linkedNodeId!)
+        : null;
     final status = _movingId != null
         ? 'Tap the new position for the waypoint.'
         : _draft.isNotEmpty
@@ -352,6 +379,9 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
         ? 'Current route: ${routeLength(saved).round()} m from the start'
         : network.nodes.isEmpty
         ? 'Tap the map at the Main Gate, then along the path.'
+        : bridge != null
+        ? 'Not connected to ${startNode(network)?.label.isNotEmpty == true ? startNode(network)!.label : 'the start'}: '
+              '${bridge.metres.round()} m gap'
         : location.linkedNodeId != null
         ? 'Route is not connected to the start.'
         : 'No route yet.';
@@ -512,6 +542,17 @@ class _RouteEditorScreenState extends State<RouteEditorScreen> {
                         style: text.bodySmall?.copyWith(color: AppColors.muted),
                       ),
                       const SizedBox(height: 10),
+                      if (bridge != null) ...[
+                        FilledButton.icon(
+                          onPressed: busy ? null : () => _connect(bridge),
+                          icon: const Icon(Icons.link_rounded),
+                          label: Text(
+                            'Connect to ${startNode(network)?.label.isNotEmpty == true ? startNode(network)!.label : 'start'} '
+                            '(${bridge.metres.round()} m)',
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                       _recording == null
                           ? OutlinedButton.icon(
                               onPressed: _starting || busy
