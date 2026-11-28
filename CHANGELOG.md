@@ -4,6 +4,8 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **user_app:** Added `test/backend_flow_test.dart`, an end-to-end check against a running backend: the admin creates a section, a routed location and renames, and the user loads, searches, gets directions and sees the changes; it cleans up after itself. Passed against the Docker backend on Supabase. Run with `API_URL=http://localhost:8000 flutter test test/backend_flow_test.dart`.
+
 - **Repo:** Added `app.env.example`: the apps' settings (`API_URL`, `SAMPLE_DATA`), passed with `--dart-define-from-file=../app.env`. The local `app.env` is git-ignored. Debug Android builds may now call an `http://` backend on this computer. Verified the backend in Docker against Supabase: every create, rename, update and delete the Admin App makes, including the cascades.
 
 - **admin_app / user_app:** Connected both apps to the FastAPI backend through `ApiRepository` (`lib/data/api_repository.dart`). The backend address comes from `--dart-define=API_URL=...` (default `http://localhost:8000`); `--dart-define=SAMPLE_DATA=true` switches back to the built-in sample data.
