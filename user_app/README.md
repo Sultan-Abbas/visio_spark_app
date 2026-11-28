@@ -11,6 +11,8 @@ The Flutter app students and visitors use to find campus locations.
 | View location details | Planned |
 | Map-based navigation to a destination | Planned |
 
+Screens and details: [docs/user-app.md](../docs/user-app.md). All docs: [docs/](../docs/README.md).
+
 ## Run
 
 ```sh
