@@ -63,6 +63,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: Theme.of(context).textTheme.headlineMedium
                             ?.copyWith(fontWeight: FontWeight.w800),
                       ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Lecture rooms, labs, exam halls and teachers\' '
+                        'offices at COMSATS Wah, with walking directions '
+                        'from the Main Gate or wherever you are.',
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.muted, height: 1.4),
+                      ),
+                      const SizedBox(height: 12),
+                      _CampusStats(
+                        places: _store.locations.length,
+                        sections: _store.sections.length,
+                      ),
                       const SizedBox(height: 16),
                       _searchField(),
                       const SizedBox(height: 16),
@@ -141,6 +154,15 @@ class _HomeScreenState extends State<HomeScreen> {
       for (final id in context.read<RecentPlaces>().value) ?_store.location(id),
     ];
     return [
+      const SliverPadding(
+        padding: EdgeInsets.fromLTRB(20, 4, 20, 10),
+        sliver: SliverToBoxAdapter(
+          child: _SectionHeading(
+            title: 'BROWSE BY SECTION',
+            hint: 'Tap a section to see its places',
+          ),
+        ),
+      ),
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         sliver: SliverGrid.builder(
@@ -175,6 +197,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+      const SliverPadding(
+        padding: EdgeInsets.fromLTRB(20, 28, 20, 0),
+        sliver: SliverToBoxAdapter(child: _HowItWorks()),
+      ),
     ];
   }
 }
@@ -316,4 +342,161 @@ class _RecentRow extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// "12 places · 4 sections · Directions from Main Gate" chips.
+class _CampusStats extends StatelessWidget {
+  const _CampusStats({required this.places, required this.sections});
+
+  final int places;
+  final int sections;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      _Chip(
+        icon: Icons.place_rounded,
+        label: '$places place${places == 1 ? '' : 's'}',
+      ),
+      _Chip(
+        icon: Icons.category_rounded,
+        label: '$sections section${sections == 1 ? '' : 's'}',
+      ),
+      const _Chip(icon: Icons.directions_walk_rounded, label: 'Walking routes'),
+    ],
+  );
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(
+      color: AppColors.mintTint,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: AppColors.accent),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ],
+    ),
+  );
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.title, this.hint});
+
+  final String title;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: text.labelMedium?.copyWith(
+            color: AppColors.muted,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.8,
+          ),
+        ),
+        if (hint != null)
+          Text(hint!, style: text.bodySmall?.copyWith(color: AppColors.muted)),
+      ],
+    );
+  }
+}
+
+/// Three steps that explain the app to a first-time visitor.
+class _HowItWorks extends StatelessWidget {
+  const _HowItWorks();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    const steps = [
+      (
+        Icons.grid_view_rounded,
+        'Pick a section',
+        'or search for a room, lab or teacher',
+      ),
+      (
+        Icons.info_outline_rounded,
+        'Open a place',
+        'to see its building, floor and room',
+      ),
+      (
+        Icons.navigation_rounded,
+        'Start navigation',
+        'and follow the route, then the indoor steps',
+      ),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'How it works',
+            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 10),
+          for (final (i, (icon, title, detail)) in steps.indexed)
+            Padding(
+              padding: EdgeInsets.only(bottom: i == steps.length - 1 ? 0 : 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 16,
+                    backgroundColor: AppColors.mintTint,
+                    child: Icon(icon, size: 17, color: AppColors.accent),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '$title ',
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          TextSpan(
+                            text: detail,
+                            style: TextStyle(color: AppColors.muted),
+                          ),
+                        ],
+                      ),
+                      style: text.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

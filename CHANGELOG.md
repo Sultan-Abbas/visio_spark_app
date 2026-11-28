@@ -4,6 +4,9 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **user_app:** Made Home specific to the campus: a subtitle about COMSATS Wah's rooms, labs, exam halls and offices with walking directions; live place and section counts; a "Browse by section" heading; and a three-step "How it works" guide.
+- **admin_app:** Dashboard now says what it is for: setting up sections, places and routes that appear in the visitor app.
+
 - **admin_app / user_app:** Added dark mode. Both apps follow the phone's setting, and a sun/moon button (Admin: every page header; User: Home) switches it for the session. Brand colours stay the same; backgrounds, cards, text, borders and section tints have dark versions (`AppColors` in `lib/theme.dart`, `ThemeController` in `lib/theme_controller.dart`).
 
 - **admin_app:** Matched the Mint Signal admin board. New **Dashboard** tab (section and location totals, routes-recorded progress, Quick actions: + Section, + Location, Record route, and Needs attention with a Fix link for locations without a route). Section rows with a Rename link and delete button; a redesigned delete dialog (Cancel and red Delete side by side, "This cannot be undone"); an inline map in the location form (tap to drop the pin, Full screen option, Save location fixed at the bottom); and a full-screen route editor with a floating "Route to ..." card, a REC badge, and Stop GPS recording / Add waypoint / Save route buttons. "Add waypoint" adds the phone's current position once.

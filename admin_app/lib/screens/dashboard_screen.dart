@@ -67,6 +67,15 @@ class DashboardScreen extends StatelessWidget {
                             fontWeight: FontWeight.w800,
                           ),
                         ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Set up COMSATS Wah\'s sections, places and walking '
+                          'routes. Changes appear in the visitor app right away.',
+                          style: text.bodySmall?.copyWith(
+                            color: AppColors.muted,
+                            height: 1.4,
+                          ),
+                        ),
                       ],
                     ),
                   ),
