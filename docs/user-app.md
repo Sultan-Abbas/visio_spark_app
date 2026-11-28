@@ -13,10 +13,12 @@ Students and visitors use this app to find a room, office, lab or facility on ca
 
 | # | Screen | What it does |
 |---|---|---|
+| 0 | Bottom bar | **Home**, **Search** and **Saved** tabs. Detail pages open full screen above it. |
 | 1 | Home | Headline, search bar, a grid of colour section tiles and the places opened recently. |
 | 2 | Section's locations | Locations in the chosen section, or a message if it has none. |
-| 3 | Search results | Shown on Home while typing: matches by name, room, teacher, building or section, or a message if nothing matches. |
+| 3 | Search (tab), and results on Home while typing: matches by name, room, teacher, building or section, or a message if nothing matches. |
 | 4 | Location details | Name, section, building or floor, room number, description, and a **Start navigation** button. |
+| 4b | Saved (tab) | Places bookmarked from a details page, kept on the device. |
 | 5 | Navigation | Full-screen map with the route line, a floating card with the next turn, and a draggable card with the destination, start-point chips (**My location** or **Main Gate**) and every direction step. |
 
 ## Error screens

@@ -5,6 +5,8 @@ import 'package:flutter_map/flutter_map.dart';
 
 import '../data/campus_store.dart';
 import '../recent_places.dart';
+import '../saved_places.dart';
+import '../widgets/common.dart';
 import '../router.dart';
 import '../theme.dart';
 import '../widgets/campus_map.dart';
@@ -51,6 +53,7 @@ class LocationDetailsScreen extends StatelessWidget {
             SliverAppBar(
               pinned: true,
               expandedHeight: 240,
+              actions: [_SaveButton(locationId: location.id)],
               backgroundColor: AppColors.background,
               flexibleSpace: FlexibleSpaceBar(
                 background: CampusMap(
@@ -197,6 +200,36 @@ class _Fact extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Bookmark toggle for the Saved tab.
+class _SaveButton extends StatelessWidget {
+  const _SaveButton({required this.locationId});
+
+  final String locationId;
+
+  @override
+  Widget build(BuildContext context) {
+    final saved = context.watch<SavedPlaces>().contains(locationId);
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: IconButton.filledTonal(
+        tooltip: saved ? 'Remove from saved' : 'Save place',
+        icon: Icon(
+          saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+        ),
+        onPressed: () {
+          final nowSaved = context.read<SavedPlaces>().toggle(locationId);
+          showMessage(
+            context,
+            nowSaved
+                ? 'Saved. Find it in the Saved tab.'
+                : 'Removed from saved',
+          );
+        },
       ),
     );
   }

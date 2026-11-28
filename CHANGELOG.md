@@ -4,6 +4,8 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **user_app:** Added the bottom navigation bar from the design: Home, Search (a dedicated search page with suggestions) and Saved (bookmarked places, kept on the device with `shared_preferences`; the tab shows a count). Location details have a bookmark button. Section, details and navigation pages open full screen above the tabs.
+
 - **user_app:** Made Home specific to the campus: a subtitle about COMSATS Wah's rooms, labs, exam halls and offices with walking directions; live place and section counts; a "Browse by section" heading; and a three-step "How it works" guide.
 - **admin_app:** Dashboard now says what it is for: setting up sections, places and routes that appear in the visitor app.
 

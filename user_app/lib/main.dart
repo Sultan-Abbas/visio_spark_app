@@ -7,6 +7,7 @@ import 'data/campus_repository.dart';
 import 'data/campus_store.dart';
 import 'data/sample_repository.dart';
 import 'recent_places.dart';
+import 'saved_places.dart';
 import 'router.dart';
 import 'theme.dart';
 import 'theme_controller.dart';
@@ -26,6 +27,7 @@ void main() {
           create: (_) => CampusStore(_repository())..load(),
         ),
         ChangeNotifierProvider(create: (_) => RecentPlaces()),
+        ChangeNotifierProvider(create: (_) => SavedPlaces()),
         ChangeNotifierProvider(create: (_) => ThemeController()),
       ],
       child: const UserApp(),
