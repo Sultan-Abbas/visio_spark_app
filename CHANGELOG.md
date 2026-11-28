@@ -4,6 +4,8 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **admin_app / user_app:** Added web support so both apps run in Chrome. On the home screen, Back now needs two presses to exit ("Press back again to exit"), on Android.
+
 - **user_app:** Browse by section, search by name, room or teacher, view location details with a map, and navigate from Main Gate or the current location with a route line and written steps. Uses in-memory sample data.
 
 - **admin_app:** Manage routes: draw a route by tapping waypoints or recording GPS, link it to a location, preview it from Main Gate with its length, and name, move or delete waypoints. Locations gained an optional `linked_node_id`.

@@ -4,6 +4,7 @@ import 'data/campus_store.dart';
 import 'data/sample_repository.dart';
 import 'screens/home_screen.dart';
 import 'theme.dart';
+import 'widgets/double_back_to_exit.dart';
 
 void main() {
   // Swap SampleRepository for the backend implementation when it is ready.
@@ -20,6 +21,6 @@ class AdminApp extends StatelessWidget {
     title: 'Campus Navigator Admin',
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
-    home: HomeScreen(store: store),
+    home: DoubleBackToExit(child: HomeScreen(store: store)),
   );
 }
