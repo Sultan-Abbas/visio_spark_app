@@ -14,15 +14,15 @@ How the User App guides someone from where they are to a specific room.
 1. **Start point**
    - **My location:** the phone's GPS, shown as the blue dot (`myLocationEnabled: true` in `google_maps_flutter`).
    - **A fixed start** such as Main Gate. Use it when GPS is off, inaccurate or unavailable in the demo room. The brief allows this.
-2. **Outdoor route on the map:** draw the admin's recorded route as a line from the start to the building entrance. Show markers for the start and the destination, and fit the camera to the whole route.
+2. **Outdoor route on the map:** find the shortest path through the admin's waypoint network (see [data-model.md](data-model.md)) from the node nearest the start to the node nearest the destination. Draw it as a line, show markers for the start and destination, and fit the camera to the whole route. Turn steps come from direction changes along the path and from waypoint labels ("Turn right at Library corner").
 3. **Indoor steps:** below the map, list the location's `indoor_steps`, for example "Enter Block A → 2nd floor → left corridor → Room A-204."
 4. **Arrival:** when the user is within about 20 m of the entrance, show "You've reached Academic Block A — follow the steps below."
 
 This meets the brief's "map or clear direction steps" requirement with both.
 
-## If the user starts away from a recorded route
+## If the user starts away from the network
 
-Draw a straight dashed line from the user's position to the first point of the route, then follow the route. There's no need to call the Directions API on campus.
+Draw a short dashed line from the user's position to the nearest waypoint, then follow the network. If the user drifts more than about 25 m off the route, recompute it. If no path connects the start and the destination, show "No path to this location yet."
 
 ## Permissions
 

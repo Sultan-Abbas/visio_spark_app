@@ -4,6 +4,7 @@ Each feature gets an entry here when it is committed and pushed. Newest first.
 
 ## 2026-11-28
 
+- **Docs:** Updated `data-model.md`, `admin-app.md` and `navigation.md` to the shared waypoint network, so they match `backend.md`. Ignored local WhatsApp screenshots in git.
 - **Docs:** Added `docs/backend.md`, a guide for the backend team member covering tables, rules, sample data and the app data interface.
 - **Docs:** Added `docs/` with the screen plans for both apps, the shared data model, the navigation approach and the Google Maps key setup. Linked them from the READMEs.
 - **Repo:** Added `.gitattributes` so PDFs, images, fonts and jars are stored as binary. Re-committed the task sheet PDF without line-ending changes.

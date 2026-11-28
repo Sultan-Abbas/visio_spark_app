@@ -17,6 +17,9 @@ desktop.ini
 **/.pub-cache/
 **/.pub/
 
+# Personal screenshots (not part of the project)
+WhatsApp Image *
+
 # Secrets and local config
 .env
 .env.*

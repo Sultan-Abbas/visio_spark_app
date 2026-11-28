@@ -1,39 +1,30 @@
 # Data Model
 
-The data both apps share. The Admin App writes it and the User App reads it. The backend that stores it is not chosen yet.
+The data both apps share. The Admin App writes it and the User App reads it. The exact backend fields are in [backend.md](backend.md); keep the two in sync.
 
-## Section
+## The four parts
 
-| Field | Type | Example |
+| Part | What it is | Example |
 |---|---|---|
-| `id` | id | |
-| `name` | text, unique | Lecture Rooms |
-| `sort_order` | number | 1 |
+| **Section** | A group of locations | Lecture Rooms, Labs, Teachers' Offices |
+| **Location** | A place users search for and navigate to | Lecture Room A-204 |
+| **Path node** (waypoint) | A point on a campus walkway, placed by the admin | Main Gate, Library corner |
+| **Path edge** (walkway) | A connection between two path nodes | Main Gate ↔ Library corner |
 
-## Location
+The path nodes and edges form one **campus path network**. The admin draws it once, and every location uses it.
 
-| Field | Type | Example |
-|---|---|---|
-| `id` | id | |
-| `section_id` | links to Section | Lecture Rooms |
-| `name` | text | Lecture Room 204 |
-| `building` | text | Academic Block A |
-| `floor` | text | 2nd floor |
-| `room_number` | text, optional | A-204 |
-| `teacher_name` | text, optional (offices) | Dr. … |
-| `description` | text, optional | Next to the CS department office |
-| `latitude`, `longitude` | decimal numbers | Building entrance coordinates |
-| `indoor_steps` | list of text | "Enter Block A", "Take the stairs to the 2nd floor", "Turn left; Room A-204 is the third door" |
+## How a route is made
 
-## Route
+1. Find the path node nearest the start (the user's GPS position, or Main Gate).
+2. Find the path node nearest the destination location.
+3. The User App computes the shortest chain of edges between them, on the phone.
+4. It draws start → nodes → destination, then shows the location's `indoor_steps`.
 
-| Field | Type | Example |
-|---|---|---|
-| `id` | id | |
-| `location_id` | links to Location | Lecture Room 204 |
-| `start_name` | text | Main Gate |
-| `points` | ordered list of `{lat, lng}` | Recorded GPS points or hand-placed waypoints |
-| `source` | `gps` or `manual` | gps |
+No route is stored per location, so a new location needs only a pin. It routes automatically.
+
+## Location fields
+
+`name`, `section`, `building`, `floor`, `room_number`, `teacher_name`, `description`, `lat`/`lng`, `indoor_steps`. Full types are in [backend.md](backend.md).
 
 ## Sample data (the brief needs at least 3 sections × 2 locations)
 
@@ -43,4 +34,4 @@ The data both apps share. The Admin App writes it and the User App reads it. The
 | Labs | 2 labs |
 | Teachers' Offices | 2 offices |
 
-Use real COMSATS Wah coordinates: long-press a spot in Google Maps to copy them.
+Plus path nodes along the campus roads that connect all 6 locations and Main Gate. Campus centre: **33.744049, 72.786442**.
