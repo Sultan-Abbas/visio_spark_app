@@ -1,3 +1,4 @@
+import 'package:campus_navigator_admin/coordinates.dart';
 import 'package:campus_navigator_admin/data/campus_store.dart';
 import 'package:campus_navigator_admin/data/sample_repository.dart';
 import 'package:campus_navigator_admin/main.dart';
@@ -41,5 +42,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.sections, hasLength(2));
     expect(store.locations, hasLength(4));
+  });
+
+  testWidgets('adds a location to the opened section', (tester) async {
+    final store = await pumpApp(tester);
+
+    await tester.tap(find.text('Labs'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    Future<void> fill(String label, String text) =>
+        tester.enterText(find.widgetWithText(TextFormField, label), text);
+    await fill('Name *', 'Network Lab');
+    await fill('Building *', 'Block B');
+    await fill('Room number', 'L-09');
+    await fill('Coordinates *', '33.744100,72.786400');
+    await tester.ensureVisible(find.text('Save location'));
+    await tester.tap(find.text('Save location'));
+    await tester.pumpAndSettle();
+
+    expect(store.locationsIn('labs'), hasLength(3));
+    expect(find.text('Network Lab'), findsOneWidget);
+  });
+
+  test('parses Google Maps coordinates and rejects bad input', () {
+    expect(parseCoordinates('33.744049,72.786442')?.latitude, 33.744049);
+    expect(parseCoordinates('(33.7, 72.7)')?.longitude, 72.7);
+    expect(parseCoordinates('33.7'), isNull);
+    expect(parseCoordinates('200, 72'), isNull);
+    expect(parseCoordinates('NaN, NaN'), isNull);
   });
 }
